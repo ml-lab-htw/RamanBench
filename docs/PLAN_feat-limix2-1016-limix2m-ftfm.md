@@ -18,8 +18,9 @@ Agreed with the maintainer on 2026-11-27, from `ramanbench-new-models-papers.csv
   `ag_name` so results never share a cache folder with the old LimiX-2. Same image, same Python 3.12 routing as `LIMIX2`.
   **Check first** that the pinned inference package (`LimiX@774aa3e`) loads the 1016 checkpoint; the upstream repo has since
   been repackaged as `ldm-limix`.
-- `LIMIX-2M`: TabArena's vendored `LimiXModel` already ships `cls/reg_default_2M_retrieval.json`; subclass it with the 2M
-  checkpoint and those configs, own `ag_key` / `ag_name`.
+- `LIMIX-2M`: subclass TabArena's `LimiXModel` (data handling, `cls/reg_default_2M_retrieval.json`) with the 2M checkpoint, own
+  `ag_key` / `ag_name`. Changed 2026-11-28 after the first GPU fit: the vendored network cannot build the 2M checkpoint, so the
+  predictor is upstream's `inference.v1_0` (LimiX package, Python 3.12).
 - `FTFM`: scope entry, display name, provider, release date, tests. No new code.
 - Plot registry (`plotting/models.py`): display names, category, release dates, provider.
 - Scope (`configs/v1/scope_default.json`), `cluster/gpu_models.json`, docs, CHANGELOG, tests.

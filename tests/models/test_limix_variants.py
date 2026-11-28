@@ -88,6 +88,27 @@ def test_2m_defaults_to_its_checkpoint_and_configs(monkeypatch):
     assert custom["inference_config"] == [{"x": 1}]  # an explicit setting wins
 
 
+def test_2m_checkpoint_goes_to_the_upstream_predictor(monkeypatch):
+    """The network code vendored in TabArena cannot build the 2M checkpoint; every other checkpoint must keep using it."""
+    from types import SimpleNamespace
+
+    from raman_bench.preprocessing import wrapped_models as wm
+
+    _classes()
+    calls = []
+    module = SimpleNamespace(_build_and_fit_limix=lambda **kwargs: calls.append("vendored"))
+    monkeypatch.setattr(wm, "_build_limix_2m_predictor", lambda **kwargs: calls.append("upstream"))
+    wm._route_limix_2m(module)
+    wm._route_limix_2m(module)  # idempotent
+    module._build_and_fit_limix(model_path="/cache/snapshots/abc/LimiX-1_2M.ckpt")
+    module._build_and_fit_limix(model_path="/cache/snapshots/def/LimiX-16M.ckpt")
+    assert calls == ["upstream", "vendored"]
+
+    import tabarena.models.limix.model as limix_module
+
+    assert limix_module._build_and_fit_limix._routes_limix_2m  # installed on the module LimiXModel calls into
+
+
 def test_class_caps_lifted_and_picklable():
     for cls in _classes():
         aux = cls(problem_type="multiclass")._get_default_auxiliary_params()

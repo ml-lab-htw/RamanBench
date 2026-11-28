@@ -18,8 +18,9 @@ The full rules are in [RELEASING.md](RELEASING.md).
   LimiX-2 on the leaderboard: it is the same network (both checkpoints have the same 1496 parameter tensors), so the inference package
   pinned for LimiX-2 loads it, and it has its own results folder so the old checkpoint's folds are never reused. `LIMIX2` leaves the v1
   scope; its results stay on disk as history.
-- **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`): TabArena's LimiX code with the
-  2M checkpoint and its retrieval configs, next to LimiX (16M).
+- **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`), next to LimiX (16M):
+  TabArena's LimiX data handling and 2M retrieval configs with upstream's 1.0 network and predictor (`inference.v1_0` of the LimiX package
+  used for LimiX-2), because the code vendored in TabArena cannot build this checkpoint. Needs Python >= 3.12 and a GPU, like LimiX-2.
 - **FTFM** (`FTFM`, Grabocka group, arXiv 2610.25558, classification only) is in the v1 scope: the model was already wired, but never run.
 - `tests/test_configs_v1.py`: the v1 scope, target list, core target list, exclusions and dataset lists agree with each other (same targets, exclusion reasons, datasets and models).
 - Failure labels and a setup record for every fold (`raman_bench.run_record`). A fold that raises leaves a `failure.json` with a

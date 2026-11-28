@@ -23,6 +23,7 @@ one :data:`PREPROCESSED_MODELS` dict.
 """
 
 import math
+import os
 
 import numpy as np
 
@@ -1458,13 +1459,59 @@ Prep_LIMIX2_1016 = _make_optional_prep_class(
 )
 
 # LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX with the retrieval mechanism.
-# TabArena's vendored ``LimiXModel`` already ships its inference configs (``cls/reg_default_2M_retrieval.json``); only
-# the checkpoint (``stable-ai/LimiX-1_2M``) and those configs differ from LimiX (16M), so this subclasses ``Prep_LIMIX``
-# (which lifts the class cap) and fills in the two defaults ``LimiXModel._fit`` reads from the hyperparameters.
+# It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
+# scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
+# ``cls/reg_default_2M_retrieval.json``. The NETWORK is not TabArena's: the code vendored there cannot build this
+# checkpoint (its input encoder differs; ``KeyError: 'token_embed_dim'``). The 2M predictor is therefore upstream's own
+# 1.0 implementation, ``inference.v1_0`` of the LimiX package that already serves LimiX-2 (requirements-git-nodeps.txt),
+# so LimiX-2M needs the same Python >= 3.12 environment with a GPU.
+_LIMIX_2M_FILE = "LimiX-1_2M.ckpt"
+
+
+def _build_limix_2m_predictor(*, X_np, y_fit, device_str, model_path, inference_config, cat_indices, seed, hps):
+    """``_build_and_fit_limix`` of TabArena's LimiX module with upstream's 1.0 predictor. No NaN-cleaning encoder wrap:
+    spectra have no missing values."""
+    import torch
+    from inference.v1_0.predictor import LimiXPredictor
+    from tabarena.models.limix_2.model import _patch_predictor
+
+    _patch_predictor(LimiXPredictor)  # the predictor's cache folder is a hard-coded cluster path, as in LimiX-2
+    model = LimiXPredictor(
+        device=torch.device(device_str),
+        model_path=str(model_path),
+        inference_config=inference_config,
+        categorical_features_indices=cat_indices,
+        seed=int(seed),
+        **hps,
+    )
+    model._X_train = X_np
+    model._y_train = y_fit
+    return model
+
+
+def _route_limix_2m(limix_model_module) -> None:
+    """Send the 2M checkpoint to ``_build_limix_2m_predictor``; every other checkpoint keeps TabArena's builder. Done at
+    module level because both ``LimiXModel._fit`` and its many-class wrapper look the builder up there."""
+    original = limix_model_module._build_and_fit_limix
+    if getattr(original, "_routes_limix_2m", False):
+        return
+
+    def build(**kwargs):
+        is_2m = os.path.basename(str(kwargs["model_path"])) == _LIMIX_2M_FILE
+        return (_build_limix_2m_predictor if is_2m else original)(**kwargs)
+
+    build._routes_limix_2m = True
+    limix_model_module._build_and_fit_limix = build
+
+
 if Prep_LIMIX is None:
     Prep_LIMIX_2M = None
 else:
+    import tabarena.models.limix.model as _limix_model_module
     from tabarena.models.limix.model import _load_bundled_config as _limix_bundled_config
+
+    _route_limix_2m(_limix_model_module)
+    del _limix_model_module
 
     class Prep_LIMIX_2M(Prep_LIMIX):  # noqa: N801
         """LimiX-2M: ``Prep_LIMIX`` with the 2M checkpoint and its retrieval configs."""
@@ -1472,12 +1519,19 @@ else:
         ag_key = "LIMIX-2M"
         ag_name = "RamanBench-LimiX-2M"
         _REPO = "stable-ai/LimiX-1_2M"
-        _FILE = "LimiX-1_2M.ckpt"
+        _FILE = _LIMIX_2M_FILE
         _REVISION = "94d0cac52006ed11313c5886f60269cc617ebe4f"
 
         @classmethod
         def prefetch_weights(cls) -> str:
             return _hf_checkpoint(cls._REPO, cls._FILE, cls._REVISION)
+
+        def _predict_proba(self, X, **kwargs):
+            # Upstream's 1.0 regression path drops the row axis of a one-row query and raises ("Dimension out of range");
+            # some v1 test folds have one spectrum (fuel_benchtop). Ask for the row twice and keep one answer.
+            if self.problem_type == "regression" and len(X) == 1:
+                return super()._predict_proba(X.iloc[[0, 0]], **kwargs)[:1]
+            return super()._predict_proba(X, **kwargs)
 
         def _get_model_params(self, *args, **kwargs) -> dict:
             params = super()._get_model_params(*args, **kwargs)
