@@ -164,4 +164,7 @@ def test_leaderboard_and_scope_entries():
         assert model_info.provider(key) != key  # an organisation, not the model's own key
     assert model_info.provider("LIMIX2-1016") == model_info.provider("LIMIX2") == model_info.provider("LIMIX-2M")
     assert "LimiX-2" in model_info.display_name("LIMIX2-1016") and model_info.display_name("LIMIX-2M") == "LimiX-2M"
-    assert "LIMIX2" not in scope["models"] and "LIMIX2-1016" in scope["models"]  # the new checkpoint replaces the old
+    # v1 keeps the published LiMiX-2; benchmark v2 runs the new checkpoint instead
+    v2 = json.loads((REPO_ROOT / "configs" / "v2" / "scope_default.json").read_text())["models"]
+    assert "LIMIX2" in scope["models"] and "LIMIX2-1016" not in scope["models"]
+    assert "LIMIX2-1016" in v2 and "LIMIX2" not in v2

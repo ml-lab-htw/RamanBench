@@ -42,3 +42,5 @@ Agreed with the maintainer on 2026-11-27, from `ramanbench-new-models-papers.csv
   crashes for the 2M network. LimiX (16M) too, after the GPU control run confirmed the dependence: rerun as `RamanBench-LimiX-NoRetrieval`.
 - FTFM gets a 10800 s cancel limit on all datasets, as in v2 (`model_time_limit_overrides`); it does not read
   `time_limit`, so only the cancel time changes. The 6 datasets that hit 600 s are rerun.
+- 2026-11-29, after the merge of #239: published v1 results must not change, so v1 gets LiMiX-2 (`LIMIX2`) and LiMiX 16M (with
+  retrieval) back; `LIMIX2-1016` and the retrieval-free LiMiX move to benchmark v2. LiMiX-2M and FTFM stay in v1.

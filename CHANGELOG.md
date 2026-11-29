@@ -14,6 +14,9 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Benchmark v1 keeps the published LiMiX-2 and LiMiX (16M, with retrieval); `main` was restored (#242). Benchmark v2 runs
+  their successors instead: `LIMIX2-1016` and LiMiX without retrieval (`RamanBench-LimiX-NoRetrieval`).
+
 - Benchmark v2 reads the HF mirror's branch `v2` (`raman_bench.benchmark.MIRROR_REVISION`). On it,
   `head_neck_cancer` (subject ids) and `bacteria_identification` (sample and patient ids) are grouped; their
   earlier v2 results were computed on ungrouped folds and are redone (#161).
