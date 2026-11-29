@@ -14,6 +14,21 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **LimiX-2-1016** (`LIMIX2-1016`, Stable AI, released 2026-11-10; `stable-ai/LimiX-2-1016`, classification and regression) replaces
+  LimiX-2 on the leaderboard. It is TabArena's LimiX-2 model with its own results folder. `LIMIX2` leaves the v1 scope; its
+  results stay on disk as history.
+- The LimiX package pin moves from `774aa3e` to `a917fa0`, the commit TabArena's wrapper is written against. With the old one,
+  preprocessing was fitted on training and test rows together, so a prediction depended on the other test rows; the earlier
+  `LIMIX2` results were made that way. `tests/models/test_limix_query_independence.py` checks it with real fits.
+- **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`), next to LimiX (16M):
+  TabArena's LimiX data handling and retrieval-free configs with upstream's 1.0 network and predictor (`inference.v1_0` of the LimiX package
+  used for LimiX-2), because the code vendored in TabArena cannot build this checkpoint. It runs without retrieval: LimiX's retrieval
+  groups the test rows, so a prediction depends on the other test rows (and the 2M network crashes in it). Needs Python >= 3.12 and a
+  GPU, like LimiX-2.
+- **LimiX** (`LIMIX`, 16M) runs without retrieval, under the new result name `RamanBench-LimiX-NoRetrieval`; its results are
+  rerun. With retrieval, a prediction depended on the other test rows.
+- **FTFM** (`FTFM`, Grabocka group, arXiv 2610.25558, classification only) is in the v1 scope: the model was already wired, but never run.
+  Its own coding for more than ten classes failed in TabArena's wrapper (each sub-ensemble refit on all classes); fixed in `Prep_FTFM`.
 - `tests/test_configs_v1.py`: the v1 scope, target list, core target list, exclusions and dataset lists agree with each other (same targets, exclusion reasons, datasets and models).
 - Failure labels and a setup record for every fold (`raman_bench.run_record`). A fold that raises leaves a `failure.json` with a
   uniform label (`oom_gpu`, `oom_cpu`, `timeout`, `error`); a finished fold leaves a `setup.json` with the package versions, the hardware,
