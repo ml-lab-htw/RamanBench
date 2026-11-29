@@ -22,6 +22,7 @@ migrated there yet, plus the merge point that combines both conventions into
 one :data:`PREPROCESSED_MODELS` dict.
 """
 
+import importlib.util
 import math
 import os
 
@@ -976,6 +977,31 @@ Prep_KUMO_TABULAR_SMALL = _make_optional_prep_class(
 Prep_LIGHTPFN = _make_optional_prep_class("Prep_LIGHTPFN", LightPFNModel, ag_key="LIGHTPFN")
 # FTFM (2026-10-25, autogluon/tabarena#679): binary/multiclass only, so in
 # CLASSIFICATION_ONLY_MODELS below. ag_key "TA-FTFM" -> "FTFM" (staging prefix stripped).
+#
+# More than ten classes: FTFM codes the labels itself (error-correcting output codes, one sub-ensemble per codeword). With
+# TabArena's default (``cache_context=False`` in the bag folds) that failed at the pinned tabarena commit: FTFM makes each
+# sub-ensemble with ``copy.copy``, which copies TabArena's ``deferred_support_`` too, so every sub-ensemble refit itself on
+# the original classes ("y_train has label 11 >= max_classes 10").
+def _patch_ftfm_ecoc(estimator_cls) -> None:
+    original = estimator_cls._ecoc_sibling
+    if getattr(original, "_drops_deferred_support", False):
+        return
+
+    def sibling(self, word):
+        sub = original(self, word)
+        sub.__dict__.pop("deferred_support_", None)
+        return sub
+
+    sibling._drops_deferred_support = True
+    estimator_cls._ecoc_sibling = sibling
+
+
+# At import time, not in a ``_fit`` override: a reloaded model needs it too.
+if importlib.util.find_spec("ftfm") is not None:
+    from tabarena.models.ftfm._estimators import FTFMClassifier as _TabArenaFTFMClassifier
+
+    _patch_ftfm_ecoc(_TabArenaFTFMClassifier)
+
 Prep_FTFM = _make_optional_prep_class("Prep_FTFM", FTFMModel, ag_key="FTFM")
 # TabSTAR-v1.1 (2026-10-25, autogluon/tabarena#674): a separate model next to TABSTAR
 # (1.1.15). Supports regression. ag_key "TA-TabSTAR-v1.1" -> "TABSTAR_V1P1" (underscore

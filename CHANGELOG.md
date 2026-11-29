@@ -26,6 +26,7 @@ The full rules are in [RELEASING.md](RELEASING.md).
   groups the test rows, so a prediction depends on the other test rows (and the 2M network crashes in it). Needs Python >= 3.12 and a
   GPU, like LimiX-2.
 - **FTFM** (`FTFM`, Grabocka group, arXiv 2610.25558, classification only) is in the v1 scope: the model was already wired, but never run.
+  Its own coding for more than ten classes failed in TabArena's wrapper (each sub-ensemble refit on all classes); fixed in `Prep_FTFM`.
 - `tests/test_configs_v1.py`: the v1 scope, target list, core target list, exclusions and dataset lists agree with each other (same targets, exclusion reasons, datasets and models).
 - Failure labels and a setup record for every fold (`raman_bench.run_record`). A fold that raises leaves a `failure.json` with a
   uniform label (`oom_gpu`, `oom_cpu`, `timeout`, `error`); a finished fold leaves a `setup.json` with the package versions, the hardware,
