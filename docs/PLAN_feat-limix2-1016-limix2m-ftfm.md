@@ -40,3 +40,5 @@ Agreed with the maintainer on 2026-11-27, from `ramanbench-new-models-papers.csv
   dependence on other test rows on a GPU.
 - LimiX-2M runs **without retrieval** (TabArena's `*_default_noretrieval.json`): retrieval depends on the other test rows and
   crashes for the 2M network. LimiX (16M) too, after the GPU control run confirmed the dependence: rerun as `RamanBench-LimiX-NoRetrieval`.
+- FTFM gets a 10800 s cancel limit on all datasets, as in v2 (`model_time_limit_overrides`); it does not read
+  `time_limit`, so only the cancel time changes. The 6 datasets that hit 600 s are rerun.
