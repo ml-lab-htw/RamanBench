@@ -93,6 +93,19 @@ def test_2m_cache_folder_falls_back_when_unwritable(monkeypatch, tmp_path):
     assert Predictor.CacheManager().cache_dir == str(tmp_path / ".cache" / "limix" / "infe_cache")
 
 
+def test_limix_runs_without_retrieval_under_its_own_result_name():
+    from raman_bench.preprocessing.wrapped_models import Prep_LIMIX
+
+    if Prep_LIMIX is None:
+        pytest.skip("LimiX is not available in this tabarena")
+    assert Prep_LIMIX.ag_name == "RamanBench-LimiX-NoRetrieval"  # never the cached results of the retrieval runs
+    for problem_type in ("multiclass", "regression"):
+        model = Prep_LIMIX(problem_type=problem_type)
+        model._init_params()
+        config = model._get_model_params()["inference_config"]
+        assert config and not any(p["retrieval_config"]["use_retrieval"] for p in config)
+
+
 def test_2m_defaults_to_its_checkpoint_and_configs(monkeypatch):
     _, v2m = _classes()
     monkeypatch.setattr(v2m, "prefetch_weights", classmethod(lambda cls: "/cache/LimiX-1_2M.ckpt"))

@@ -1316,6 +1316,7 @@ if LimiXModel is None:
     Prep_LIMIX = None
 else:
     import tabarena.models.limix.model as _limix_model_module
+    from tabarena.models.limix.model import _load_bundled_config as _limix_bundled_config
 
     _patch_limix_pickle_bug(_limix_model_module)
     del _limix_model_module
@@ -1356,7 +1357,17 @@ else:
         # submitted, checked directly), but this needed fixing before that ever
         # changes. Same fix as Prep_TABPFN_V3's own ag_name override just above, for
         # the identical TA-TABPFN-3 collision.
-        ag_name = "RamanBench-LimiX"
+        # "-NoRetrieval": the results under "RamanBench-LimiX" were made with TabArena's default retrieval configs and stay
+        # on disk as history. Retrieval groups the test rows and gives each group the union of the training rows its members
+        # retrieve, so a prediction depends on the other test rows (tests/models/test_limix_query_independence.py).
+        ag_name = "RamanBench-LimiX-NoRetrieval"
+
+        def _get_model_params(self, *args, **kwargs) -> dict:
+            params = super()._get_model_params(*args, **kwargs)
+            if "inference_config" not in params:
+                task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
+                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
+            return params
 
         def _get_default_auxiliary_params(self) -> dict:
             """Re-clobber ``LimiXModel``'s own hardcoded ``max_classes=10`` back to
@@ -1475,8 +1486,8 @@ def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
 # LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX, run without retrieval.
 # It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
 # scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
-# ``cls/reg_default_noretrieval.json``. Not the 2M retrieval configs: retrieval groups the test rows and gives each group
-# the union of the training rows its members retrieve, so a prediction depends on the other test rows. The NETWORK is not TabArena's: the code vendored there cannot build this
+# ``cls/reg_default_noretrieval.json`` (as ``Prep_LIMIX``: retrieval makes a prediction depend on the other test rows).
+# The NETWORK is not TabArena's: the code vendored there cannot build this
 # checkpoint (its input encoder differs; ``KeyError: 'token_embed_dim'``). The 2M predictor is therefore upstream's own
 # 1.0 implementation, ``inference.v1_0`` of the LimiX package that already serves LimiX-2 (requirements-git-nodeps.txt),
 # so LimiX-2M needs the same Python >= 3.12 environment with a GPU.
@@ -1542,13 +1553,12 @@ if Prep_LIMIX is None:
     Prep_LIMIX_2M = None
 else:
     import tabarena.models.limix.model as _limix_model_module
-    from tabarena.models.limix.model import _load_bundled_config as _limix_bundled_config
 
     _route_limix_2m(_limix_model_module)
     del _limix_model_module
 
     class Prep_LIMIX_2M(Prep_LIMIX):  # noqa: N801
-        """LimiX-2M: ``Prep_LIMIX`` with the 2M checkpoint and the retrieval-free configs."""
+        """LimiX-2M: ``Prep_LIMIX`` (retrieval-free configs included) with the 2M checkpoint."""
 
         ag_key = "LIMIX-2M"
         ag_name = "RamanBench-LimiX-2M"
@@ -1570,9 +1580,6 @@ else:
         def _get_model_params(self, *args, **kwargs) -> dict:
             params = super()._get_model_params(*args, **kwargs)
             params.setdefault("model_path", self.prefetch_weights())
-            if "inference_config" not in params:
-                task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
-                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
             return params
 
 

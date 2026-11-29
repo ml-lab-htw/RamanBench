@@ -39,4 +39,4 @@ Agreed with the maintainer on 2026-11-27, from `ramanbench-new-models-papers.csv
 - Runs need a new v2 image with the new package; before releasing the 2M sweep, check retrieval predictions (2M and 16M) for
   dependence on other test rows on a GPU.
 - LimiX-2M runs **without retrieval** (TabArena's `*_default_noretrieval.json`): retrieval depends on the other test rows and
-  crashes for the 2M network. LimiX (16M) stays as TabArena runs it.
+  crashes for the 2M network. LimiX (16M) too, after the GPU control run confirmed the dependence: rerun as `RamanBench-LimiX-NoRetrieval`.
