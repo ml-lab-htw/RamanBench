@@ -43,6 +43,10 @@ from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
 
+#: Ref of the HF mirror this benchmark version reads. v2 reads the branch ``v2``, where dataset changes for
+#: benchmark v2 go (v1 reads the fixed tag ``v1``). A v2 release pins its own tag.
+MIRROR_REVISION = "v2"
+
 # Suppress verbose HTTP request logs from huggingface_hub downloads
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("huggingface_hub").setLevel(logging.WARNING)
@@ -82,7 +86,7 @@ def configure_benchmark(config, init_benchmark: bool = True) -> "RamanBenchmark"
         group_regression_splits=config.get("group_regression_splits", True),
         use_mirror=config.get("use_mirror", True),
         mirror_repo=config.get("mirror_repo", "HTW-KI-Werkstatt/RamanBench"),
-        mirror_revision=config.get("mirror_revision", "main"),
+        mirror_revision=config.get("mirror_revision", MIRROR_REVISION),
         fallback_to_source=config.get("fallback_to_source", True),
     )
 
@@ -156,7 +160,7 @@ class RamanBenchmark:
         group_regression_splits: bool = True,
         use_mirror: bool = True,
         mirror_repo: str = "HTW-KI-Werkstatt/RamanBench",
-        mirror_revision: str = "main",
+        mirror_revision: str = MIRROR_REVISION,
         fallback_to_source: bool = True,
     ):
         if not cache_dir:
@@ -170,9 +174,8 @@ class RamanBenchmark:
         self.cache_dir_processed = os.path.join(
             cache_dir, "datasets_processed", f"seed_{random_state}"
         )
-        # A pinned mirror revision gets its own split cache: splits are built from the
-        # mirror's data, so another revision's splits must not be reused. The default
-        # ("main") keeps the existing path, so existing caches stay valid.
+        # Every mirror revision but "main" gets its own split cache: splits are built from the
+        # mirror's data, so another revision's splits must not be reused.
         if use_mirror and mirror_revision != "main":
             self.cache_dir_processed = os.path.join(
                 self.cache_dir_processed, f"revision_{mirror_revision.replace('/', '_')}"

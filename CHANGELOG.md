@@ -12,6 +12,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Benchmark v2 reads the HF mirror's branch `v2` (`raman_bench.benchmark.MIRROR_REVISION`). On it,
+  `head_neck_cancer` (subject ids) and `bacteria_identification` (sample and patient ids) are grouped; their
+  earlier v2 results were computed on ungrouped folds and are redone (#161).
+
 ### Added
 
 - `tests/test_configs_v2.py`: v2's target list, exclusions, dataset lists and scope agree with each other, and its v1 targets are those of v1 unchanged.
