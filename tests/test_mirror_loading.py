@@ -100,8 +100,8 @@ def test_pinned_commit_loads_from_prefilled_cache_without_the_hub(tmp_path, monk
 
 
 def test_processed_cache_is_keyed_only_by_a_pinned_revision(tmp_path):
-    # Default ("main"): the existing path, so existing caches stay valid.
-    default = _bench(tmp_path)
+    # "main": the plain path.
+    default = _bench(tmp_path, mirror_revision="main")
     assert default.cache_dir_processed == str(tmp_path / "cache" / "datasets_processed" / "seed_42")
 
     # Pinned: splits go to their own folder, so another revision's splits are never reused.
@@ -153,3 +153,10 @@ def test_unreadable_metadata_raises_only_without_fallback(
     else:
         with pytest.raises(OSError, match="metadata unreachable"):
             bench._load_raman_dataset("ds")
+
+
+def test_default_mirror_revision_is_the_v2_branch(tmp_path):
+    from raman_bench.benchmark import MIRROR_REVISION
+
+    assert MIRROR_REVISION == "v2"
+    assert RamanBenchmark([], [], cache_dir=str(tmp_path / "a")).mirror_revision == "v2"
