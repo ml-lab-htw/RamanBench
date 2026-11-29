@@ -30,3 +30,11 @@ Agreed with the maintainer on 2026-11-27, from `ramanbench-new-models-papers.csv
 - Running the sweeps. The BHT cap is 3 GPU pods and the v2 rerun holds them; the runs wait for free slots and an explicit go.
 - Aggregation, reference rebuild, Space refresh and release 1.7.0 (after the runs).
 - Seldon+ (hosted API only) and the classification-only time-series models from the CSV.
+
+## Update 2026-11-29 (agreed with the maintainer)
+
+- LimiX package pin `774aa3e` -> `a917fa0`: the old package is transductive. `LIMIX2-1016` is TabArena's model unchanged (its
+  checkpoint file equals the one pinned above); only `ag_key` / `ag_name` stay ours.
+- The old LimiX-2 results come off the leaderboard once the 1016 results are in.
+- Runs need a new v2 image with the new package; before releasing the 2M sweep, check retrieval predictions (2M and 16M) for
+  dependence on other test rows on a GPU.

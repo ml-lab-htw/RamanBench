@@ -15,9 +15,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 ### Added
 
 - **LimiX-2-1016** (`LIMIX2-1016`, Stable AI, released 2026-11-10; `stable-ai/LimiX-2-1016`, classification and regression) replaces
-  LimiX-2 on the leaderboard: it is the same network (both checkpoints have the same 1496 parameter tensors), so the inference package
-  pinned for LimiX-2 loads it, and it has its own results folder so the old checkpoint's folds are never reused. `LIMIX2` leaves the v1
-  scope; its results stay on disk as history.
+  LimiX-2 on the leaderboard. It is TabArena's LimiX-2 model with its own results folder. `LIMIX2` leaves the v1 scope; its
+  results stay on disk as history.
+- The LimiX package pin moves from `774aa3e` to `a917fa0`, the commit TabArena's wrapper is written against. With the old one,
+  preprocessing was fitted on training and test rows together, so a prediction depended on the other test rows; the earlier
+  `LIMIX2` results were made that way. `tests/models/test_limix_query_independence.py` checks it with real fits.
 - **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`), next to LimiX (16M):
   TabArena's LimiX data handling and 2M retrieval configs with upstream's 1.0 network and predictor (`inference.v1_0` of the LimiX package
   used for LimiX-2), because the code vendored in TabArena cannot build this checkpoint. Needs Python >= 3.12 and a GPU, like LimiX-2.

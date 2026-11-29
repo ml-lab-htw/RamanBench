@@ -1,4 +1,4 @@
-"""LimiX-2-1016 (``Prep_LIMIX2_1016``) and LimiX-2M (``Prep_LIMIX_2M``): new LimiX checkpoints with their own keys, so their
+"""LimiX-2-1016 (``Prep_LIMIX2_1016``) and LimiX-2M (``Prep_LIMIX_2M``): newer LimiX models with their own keys, so their
 results never share a folder with LIMIX2 / LIMIX. See ``wrapped_models.py`` for the reasoning.
 
 Fitting needs a GPU (LimiX-2 imports ``triton``); these tests check the wiring that a fit relies on.
@@ -57,20 +57,40 @@ def test_generators_resolve(run_experiment):
         assert experiments[0].method_kwargs["model_cls"] is model_cls
 
 
-def test_1016_downloads_its_pinned_checkpoint(monkeypatch):
-    import huggingface_hub
+def test_1016_is_tabarenas_model():
+    """Same checkpoint and code as TabArena's LimiX-2; only the keys differ."""
+    import tabarena.models.limix_2.model as upstream
 
     v1016, _ = _classes()
-    calls = []
+    assert upstream._HF_REPO == "stable-ai/LimiX-2-1016"
+    assert v1016.prefetch_weights.__func__ is upstream.LimiX2Model.prefetch_weights.__func__
 
-    def fake_download(**kwargs):
-        calls.append(kwargs)
-        return "/cache/LimiX-2-1016.ckpt"
 
-    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
-    assert v1016.prefetch_weights() == "/cache/LimiX-2-1016.ckpt"
-    assert calls[0]["repo_id"] == "stable-ai/LimiX-2-1016" and calls[0]["filename"] == "LimiX-2-1016.ckpt"
-    assert len(calls[0]["revision"]) == 40  # pinned, so the file never changes under a run
+def test_limix_package_pin_matches_tabarena():
+    """TabArena's wrapper is written against one commit of the LimiX package. An older one (774aa3e) fits its
+    preprocessing on training and query rows together, so predictions depend on the other test rows."""
+    from tabarena.models.limix_2.info import limix_2_info
+
+    (wanted,) = [line for line in limix_2_info.pip_extra if line.startswith("LimiX @")]
+    lines = (REPO_ROOT / "requirements-git-nodeps.txt").read_text().splitlines()
+    (pinned,) = [line for line in lines if line.startswith("LimiX @")]
+    assert pinned.split(";")[0].strip() == wanted
+
+
+def test_2m_cache_folder_falls_back_when_unwritable(monkeypatch, tmp_path):
+    from raman_bench.preprocessing.wrapped_models import _redirect_limix_cache
+
+    class Predictor:
+        class CacheManager:
+            def __init__(self, cache_dir="/mnt/public/infe_cache"):
+                if cache_dir.startswith("/mnt/"):
+                    raise PermissionError(cache_dir)
+                self.cache_dir = cache_dir
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    _redirect_limix_cache(Predictor)
+    _redirect_limix_cache(Predictor)  # idempotent
+    assert Predictor.CacheManager().cache_dir == str(tmp_path / ".cache" / "limix" / "infe_cache")
 
 
 def test_2m_defaults_to_its_checkpoint_and_configs(monkeypatch):

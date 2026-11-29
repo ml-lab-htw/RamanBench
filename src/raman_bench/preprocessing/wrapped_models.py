@@ -1421,16 +1421,18 @@ Prep_LIMIX2 = _make_optional_prep_class(
 )
 
 
-# LimiX-2-1016 (Stable AI, released 2026-11-10): a newer checkpoint of LimiX-2 (``stable-ai/LimiX-2-1016``), reported
-# ahead of LimiX-2 on TabArena. Same network: both checkpoints are ``arch_version`` 2.0 with the same 1496 parameter
-# tensors and shapes (compared directly), so the inference package pinned for LimiX-2 (``LimiX@774aa3e``, see
-# requirements-git-nodeps.txt) loads it and the job runs in the same Python 3.12 image. It REPLACES LimiX-2 on the
-# leaderboard, so it has its own ag_key and ag_name: a shared results folder would let ``run_cached`` hand back the old
-# checkpoint's folds. Only ``prefetch_weights`` differs from ``LimiX2Model`` (``_fit`` calls it when no ``model_path`` is
-# given); the revision is pinned like TabArena pins LimiX-2's.
-_LIMIX2_1016_REPO = "stable-ai/LimiX-2-1016"
-_LIMIX2_1016_FILE = "LimiX-2-1016.ckpt"
-_LIMIX2_1016_REVISION = "276f3d3266d2c7b360ddecb04ada1552c6f15b4e"
+# LimiX-2-1016: TabArena's LimiX-2 model as it is (checkpoint ``stable-ai/LimiX-2-1016``, its inference configs and size
+# caps; requirements-git-nodeps.txt pins the LimiX commit it was written against) under its own ag_key and ag_name, so
+# ``run_cached`` never hands back a fold of the old LIMIX2 runs: those used a LimiX package whose predictions depend on
+# the other test rows.
+Prep_LIMIX2_1016 = _make_optional_prep_class(
+    "Prep_LIMIX2_1016",
+    LimiX2Model,
+    ag_key="LIMIX2-1016",
+    ag_name="RamanBench-LimiX2-1016",
+    _default_auxiliary_params_extra=_NO_FOUNDATION_MODEL_FEATURE_CAP,
+    _convert_proba_to_unified_form=_limix2_convert_proba_to_unified_form,
+)
 
 
 def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
@@ -1444,20 +1446,6 @@ def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
         return hf_hub_download(repo_id=repo, filename=filename, revision=revision)
 
 
-def _limix2_1016_prefetch_weights(cls) -> str:
-    return _hf_checkpoint(_LIMIX2_1016_REPO, _LIMIX2_1016_FILE, _LIMIX2_1016_REVISION)
-
-
-Prep_LIMIX2_1016 = _make_optional_prep_class(
-    "Prep_LIMIX2_1016",
-    LimiX2Model,
-    ag_key="LIMIX2-1016",
-    ag_name="RamanBench-LimiX2-1016",
-    prefetch_weights=classmethod(_limix2_1016_prefetch_weights),
-    _default_auxiliary_params_extra=_NO_FOUNDATION_MODEL_FEATURE_CAP,
-    _convert_proba_to_unified_form=_limix2_convert_proba_to_unified_form,
-)
-
 # LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX with the retrieval mechanism.
 # It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
 # scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
@@ -1468,14 +1456,33 @@ Prep_LIMIX2_1016 = _make_optional_prep_class(
 _LIMIX_2M_FILE = "LimiX-1_2M.ckpt"
 
 
+def _redirect_limix_cache(predictor_cls) -> None:
+    """The 1.0 predictor creates a cache folder on a hard-coded cluster path (``/mnt/public/infe_cache``) in its
+    constructor, although the cache is off by default. Use ``~/.cache`` where that path cannot be created."""
+    cache_cls = predictor_cls.CacheManager
+    original = cache_cls.__init__
+    if getattr(original, "_redirects_cache", False):
+        return
+
+    def init(self, cache_dir="/mnt/public/infe_cache", *args, **kwargs):
+        try:
+            original(self, cache_dir, *args, **kwargs)
+        except OSError:
+            fallback = os.path.join(os.path.expanduser("~"), ".cache", "limix", "infe_cache")
+            os.makedirs(fallback, exist_ok=True)
+            original(self, fallback, *args, **kwargs)
+
+    init._redirects_cache = True
+    cache_cls.__init__ = init
+
+
 def _build_limix_2m_predictor(*, X_np, y_fit, device_str, model_path, inference_config, cat_indices, seed, hps):
     """``_build_and_fit_limix`` of TabArena's LimiX module with upstream's 1.0 predictor. No NaN-cleaning encoder wrap:
     spectra have no missing values."""
     import torch
     from inference.v1_0.predictor import LimiXPredictor
-    from tabarena.models.limix_2.model import _patch_predictor
 
-    _patch_predictor(LimiXPredictor)  # the predictor's cache folder is a hard-coded cluster path, as in LimiX-2
+    _redirect_limix_cache(LimiXPredictor)
     model = LimiXPredictor(
         device=torch.device(device_str),
         model_path=str(model_path),
