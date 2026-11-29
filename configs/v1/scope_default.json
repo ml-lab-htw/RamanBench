@@ -61,7 +61,7 @@
         "TABDPT-V1.3",
         "TABPFN-WIDE",
         "REALTABPFN-V2.6",
-        "LIMIX2-1016",
+        "LIMIX2",
         "FTFM",
         "LIGHTPFN",
         "PRISMBOOST",
@@ -195,7 +195,7 @@
         },
         "LIMIX": 800000,
         "LIMIX-2M": 800000,
-        "LIMIX2-1016": 800000,
+        "LIMIX2": 800000,
         "PERPETUAL_BOOSTER": {
             "bacteria_identification": 5400,
             "marine_pathogens": 5400,

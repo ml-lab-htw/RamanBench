@@ -1,11 +1,10 @@
-"""A prediction for one test row must not depend on which other rows are predicted with it. LimiX's package before
-``a917fa0`` fitted preprocessing steps on training and query rows together and failed this.
+"""LimiX-2M runs without retrieval, so a prediction for one test row must not depend on which other rows are predicted
+with it. (v1's LiMiX 16M and LiMiX-2 do not have this property: with retrieval, and with the LimiX package before
+``a917fa0``, test rows influence each other. Benchmark v2 runs their successors.)
 
-These are real fits. They run where the LimiX package is installed (requirements-git-nodeps.txt, Python >= 3.12) and the
-checkpoints are already in the Hugging Face cache, and are skipped elsewhere. They use the GPU if there is one; on a CPU,
-``triton`` (CUDA only) is stubbed. LimiX (16M) and LimiX-2M run without retrieval: with it, the test rows are grouped and
-each group gets the union of the training rows its members retrieve (on a GPU, 16M's class probabilities moved by up to
-0.135 when other test rows changed, against 0.026 between two identical calls).
+A real fit. It runs where the LimiX package is installed (requirements-git-nodeps.txt, Python >= 3.12) and the checkpoint
+is already in the Hugging Face cache, and is skipped elsewhere. It uses the GPU if there is one; on a CPU, ``triton``
+(CUDA only) is stubbed.
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("tabarena")
-pytest.importorskip("inference.v2_0")  # the LimiX package
+pytest.importorskip("inference.v1_0")  # the LimiX package
 
 
 def _cached(repo: str, filename: str) -> bool:
@@ -29,11 +28,7 @@ def _cached(repo: str, filename: str) -> bool:
     return isinstance(try_to_load_from_cache(repo, filename, revision=_REVISIONS[repo]), str)
 
 
-_REVISIONS = {
-    "stable-ai/LimiX-2-1016": "bbbf26c5316c6f2f7a994063447ab3deaedc8ec5",
-    "stable-ai/LimiX-1_2M": "94d0cac52006ed11313c5886f60269cc617ebe4f",
-    "stableai-org/LimiX-16M": "da5f3072bf3633c70d957c02518c30d461007764",
-}
+_REVISIONS = {"stable-ai/LimiX-1_2M": "94d0cac52006ed11313c5886f60269cc617ebe4f"}
 
 
 @pytest.fixture
@@ -79,27 +74,9 @@ def _assert_independent(model_cls, problem_type, n_train, n_test, n_features):
 
 
 @pytest.mark.parametrize("problem_type", ["multiclass", "regression"])
-def test_limix_prediction_ignores_other_query_rows(problem_type, cpu_triton):
-    if not _cached("stableai-org/LimiX-16M", "LimiX-16M.ckpt"):
-        pytest.skip("LimiX (16M) checkpoint not in the Hugging Face cache")
-    from raman_bench.preprocessing.wrapped_models import Prep_LIMIX
-
-    _assert_independent(Prep_LIMIX, problem_type, n_train=60, n_test=12, n_features=8)
-
-
-@pytest.mark.parametrize("problem_type", ["multiclass", "regression"])
 def test_limix_2m_prediction_ignores_other_query_rows(problem_type, cpu_triton):
     if not _cached("stable-ai/LimiX-1_2M", "LimiX-1_2M.ckpt"):
         pytest.skip("LimiX-2M checkpoint not in the Hugging Face cache")
     from raman_bench.preprocessing.wrapped_models import Prep_LIMIX_2M
 
     _assert_independent(Prep_LIMIX_2M, problem_type, n_train=60, n_test=12, n_features=8)
-
-
-@pytest.mark.parametrize("problem_type", ["multiclass", "regression"])
-def test_limix2_prediction_ignores_other_query_rows(problem_type, cpu_triton):
-    if not _cached("stable-ai/LimiX-2-1016", "LimiX-2-1016.ckpt"):
-        pytest.skip("LimiX-2-1016 checkpoint not in the Hugging Face cache")
-    from raman_bench.preprocessing.wrapped_models import Prep_LIMIX2_1016
-
-    _assert_independent(Prep_LIMIX2_1016, problem_type, n_train=60, n_test=12, n_features=8)
