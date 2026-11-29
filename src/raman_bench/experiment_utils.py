@@ -226,7 +226,7 @@ def load_dataframe(
     cache_dir: str = ".cache_v1",
     use_mirror: bool = True,
     mirror_repo: str = "HTW-KI-Werkstatt/RamanBench",
-    mirror_revision: str = "main",
+    mirror_revision: str | None = None,
     fallback_to_source: bool = True,
 ):
     """Load one (dataset, target) as a dataframe, the way every v1 runner does.
@@ -239,11 +239,12 @@ def load_dataframe(
 
     Uses ``RamanBenchmark``'s mirror-first loading (with fallback to the original
     source unless ``fallback_to_source=False``); ``use_mirror=False`` forces the
-    original source. *mirror_revision* is the mirror's branch, tag or commit hash.
+    original source. *mirror_revision* is the mirror's branch, tag or commit hash (default:
+    ``raman_bench.benchmark.MIRROR_REVISION``).
     """
     from raman_data import TASK_TYPE
 
-    from raman_bench.benchmark import RamanBenchmark
+    from raman_bench.benchmark import MIRROR_REVISION, RamanBenchmark
 
     bench = RamanBenchmark(
         dataset_names_classification=[],
@@ -251,7 +252,7 @@ def load_dataframe(
         cache_dir=cache_dir,
         use_mirror=use_mirror,
         mirror_repo=mirror_repo,
-        mirror_revision=mirror_revision,
+        mirror_revision=mirror_revision or MIRROR_REVISION,
         fallback_to_source=fallback_to_source,
     )
     dataset = bench._load_raman_dataset(dataset_name)
