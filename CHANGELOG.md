@@ -12,6 +12,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Benchmark v1 reads the HF mirror at its tag `v1` instead of the branch `main` (`raman_bench.benchmark.MIRROR_REVISION`),
+  and `raman-data` is pinned to `==1.9.0`, so later dataset changes (made for benchmark v2) cannot change v1's data.
+  Existing split caches are rebuilt once under `datasets_processed/seed_*/revision_v1/`.
+
 ### Added
 
 - **LimiX-2-1016** (`LIMIX2-1016`, Stable AI, released 2026-11-10; `stable-ai/LimiX-2-1016`, classification and regression) replaces
