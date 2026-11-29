@@ -1357,17 +1357,7 @@ else:
         # submitted, checked directly), but this needed fixing before that ever
         # changes. Same fix as Prep_TABPFN_V3's own ag_name override just above, for
         # the identical TA-TABPFN-3 collision.
-        # "-NoRetrieval": the results under "RamanBench-LimiX" were made with TabArena's default retrieval configs and stay
-        # on disk as history. Retrieval groups the test rows and gives each group the union of the training rows its members
-        # retrieve, so a prediction depends on the other test rows (tests/models/test_limix_query_independence.py).
-        ag_name = "RamanBench-LimiX-NoRetrieval"
-
-        def _get_model_params(self, *args, **kwargs) -> dict:
-            params = super()._get_model_params(*args, **kwargs)
-            if "inference_config" not in params:
-                task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
-                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
-            return params
+        ag_name = "RamanBench-LimiX"
 
         def _get_default_auxiliary_params(self) -> dict:
             """Re-clobber ``LimiXModel``'s own hardcoded ``max_classes=10`` back to
@@ -1458,20 +1448,6 @@ Prep_LIMIX2 = _make_optional_prep_class(
 )
 
 
-# LimiX-2-1016: TabArena's LimiX-2 model as it is (checkpoint ``stable-ai/LimiX-2-1016``, its inference configs and size
-# caps; requirements-git-nodeps.txt pins the LimiX commit it was written against) under its own ag_key and ag_name, so
-# ``run_cached`` never hands back a fold of the old LIMIX2 runs: those used a LimiX package whose predictions depend on
-# the other test rows.
-Prep_LIMIX2_1016 = _make_optional_prep_class(
-    "Prep_LIMIX2_1016",
-    LimiX2Model,
-    ag_key="LIMIX2-1016",
-    ag_name="RamanBench-LimiX2-1016",
-    _default_auxiliary_params_extra=_NO_FOUNDATION_MODEL_FEATURE_CAP,
-    _convert_proba_to_unified_form=_limix2_convert_proba_to_unified_form,
-)
-
-
 def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
     """Local path of a pinned Hugging Face checkpoint: the cache first (no network round trip on an offline node)."""
     from huggingface_hub import hf_hub_download
@@ -1486,7 +1462,8 @@ def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
 # LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX, run without retrieval.
 # It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
 # scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
-# ``cls/reg_default_noretrieval.json`` (as ``Prep_LIMIX``: retrieval makes a prediction depend on the other test rows).
+# ``cls/reg_default_noretrieval.json``: retrieval makes a prediction depend on the other test rows, and the 2M network
+# crashes in it.
 # The NETWORK is not TabArena's: the code vendored there cannot build this
 # checkpoint (its input encoder differs; ``KeyError: 'token_embed_dim'``). The 2M predictor is therefore upstream's own
 # 1.0 implementation, ``inference.v1_0`` of the LimiX package that already serves LimiX-2 (requirements-git-nodeps.txt),
@@ -1558,7 +1535,7 @@ else:
     del _limix_model_module
 
     class Prep_LIMIX_2M(Prep_LIMIX):  # noqa: N801
-        """LimiX-2M: ``Prep_LIMIX`` (retrieval-free configs included) with the 2M checkpoint."""
+        """LimiX-2M: ``Prep_LIMIX`` with the 2M checkpoint and the retrieval-free configs."""
 
         ag_key = "LIMIX-2M"
         ag_name = "RamanBench-LimiX-2M"
@@ -1580,6 +1557,9 @@ else:
         def _get_model_params(self, *args, **kwargs) -> dict:
             params = super()._get_model_params(*args, **kwargs)
             params.setdefault("model_path", self.prefetch_weights())
+            if "inference_config" not in params:
+                task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
+                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
             return params
 
 
@@ -1659,7 +1639,6 @@ PREPROCESSED_MODELS = {
     "ILTM": Prep_ILTM,
     "LIMIX": Prep_LIMIX,
     "LIMIX2": Prep_LIMIX2,
-    "LIMIX2-1016": Prep_LIMIX2_1016,
     "LIMIX-2M": Prep_LIMIX_2M,
     "APLR": Prep_APLR,
     "CTBOOST": Prep_CTBOOST,
