@@ -22,7 +22,9 @@ migrated there yet, plus the merge point that combines both conventions into
 one :data:`PREPROCESSED_MODELS` dict.
 """
 
+import importlib.util
 import math
+import os
 
 import numpy as np
 
@@ -973,6 +975,31 @@ Prep_KUMO_TABULAR_SMALL = _make_optional_prep_class(
 Prep_LIGHTPFN = _make_optional_prep_class("Prep_LIGHTPFN", LightPFNModel, ag_key="LIGHTPFN")
 # FTFM (2026-10-25, autogluon/tabarena#679): binary/multiclass only, so in
 # CLASSIFICATION_ONLY_MODELS below. ag_key "TA-FTFM" -> "FTFM" (staging prefix stripped).
+#
+# More than ten classes: FTFM codes the labels itself (error-correcting output codes, one sub-ensemble per codeword). With
+# TabArena's default (``cache_context=False`` in the bag folds) that failed at the pinned tabarena commit: FTFM makes each
+# sub-ensemble with ``copy.copy``, which copies TabArena's ``deferred_support_`` too, so every sub-ensemble refit itself on
+# the original classes ("y_train has label 11 >= max_classes 10").
+def _patch_ftfm_ecoc(estimator_cls) -> None:
+    original = estimator_cls._ecoc_sibling
+    if getattr(original, "_drops_deferred_support", False):
+        return
+
+    def sibling(self, word):
+        sub = original(self, word)
+        sub.__dict__.pop("deferred_support_", None)
+        return sub
+
+    sibling._drops_deferred_support = True
+    estimator_cls._ecoc_sibling = sibling
+
+
+# At import time, not in a ``_fit`` override: a reloaded model needs it too.
+if importlib.util.find_spec("ftfm") is not None:
+    from tabarena.models.ftfm._estimators import FTFMClassifier as _TabArenaFTFMClassifier
+
+    _patch_ftfm_ecoc(_TabArenaFTFMClassifier)
+
 Prep_FTFM = _make_optional_prep_class("Prep_FTFM", FTFMModel, ag_key="FTFM")
 # TabSTAR-v1.1 (2026-10-25, autogluon/tabarena#674): a separate model next to TABSTAR
 # (1.1.15). Supports regression. ag_key "TA-TabSTAR-v1.1" -> "TABSTAR_V1P1" (underscore
@@ -1286,6 +1313,7 @@ if LimiXModel is None:
     Prep_LIMIX = None
 else:
     import tabarena.models.limix.model as _limix_model_module
+    from tabarena.models.limix.model import _load_bundled_config as _limix_bundled_config
 
     _patch_limix_pickle_bug(_limix_model_module)
     del _limix_model_module
@@ -1326,7 +1354,17 @@ else:
         # submitted, checked directly), but this needed fixing before that ever
         # changes. Same fix as Prep_TABPFN_V3's own ag_name override just above, for
         # the identical TA-TABPFN-3 collision.
-        ag_name = "RamanBench-LimiX"
+        # "-NoRetrieval": the results under "RamanBench-LimiX" were made with TabArena's default retrieval configs and stay
+        # on disk as history. Retrieval groups the test rows and gives each group the union of the training rows its members
+        # retrieve, so a prediction depends on the other test rows (tests/models/test_limix_query_independence.py).
+        ag_name = "RamanBench-LimiX-NoRetrieval"
+
+        def _get_model_params(self, *args, **kwargs) -> dict:
+            params = super()._get_model_params(*args, **kwargs)
+            if "inference_config" not in params:
+                task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
+                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
+            return params
 
         def _get_default_auxiliary_params(self) -> dict:
             """Re-clobber ``LimiXModel``'s own hardcoded ``max_classes=10`` back to
@@ -1411,6 +1449,131 @@ Prep_LIMIX2 = _make_optional_prep_class(
 )
 
 
+# LimiX-2-1016: TabArena's LimiX-2 model as it is (checkpoint ``stable-ai/LimiX-2-1016``, its inference configs and size
+# caps; requirements-git-nodeps.txt pins the LimiX commit it was written against) under its own ag_key and ag_name, so
+# ``run_cached`` never hands back a fold of the old LIMIX2 runs: those used a LimiX package whose predictions depend on
+# the other test rows.
+Prep_LIMIX2_1016 = _make_optional_prep_class(
+    "Prep_LIMIX2_1016",
+    LimiX2Model,
+    ag_key="LIMIX2-1016",
+    ag_name="RamanBench-LimiX2-1016",
+    _default_auxiliary_params_extra=_NO_FOUNDATION_MODEL_FEATURE_CAP,
+    _convert_proba_to_unified_form=_limix2_convert_proba_to_unified_form,
+)
+
+
+def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
+    """Local path of a pinned Hugging Face checkpoint: the cache first (no network round trip on an offline node)."""
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    try:
+        return hf_hub_download(repo_id=repo, filename=filename, revision=revision, local_files_only=True)
+    except LocalEntryNotFoundError:
+        return hf_hub_download(repo_id=repo, filename=filename, revision=revision)
+
+
+# LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX, run without retrieval.
+# It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
+# scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
+# ``cls/reg_default_noretrieval.json`` (as ``Prep_LIMIX``: retrieval makes a prediction depend on the other test rows).
+# The NETWORK is not TabArena's: the code vendored there cannot build this
+# checkpoint (its input encoder differs; ``KeyError: 'token_embed_dim'``). The 2M predictor is therefore upstream's own
+# 1.0 implementation, ``inference.v1_0`` of the LimiX package that already serves LimiX-2 (requirements-git-nodeps.txt),
+# so LimiX-2M needs the same Python >= 3.12 environment with a GPU.
+_LIMIX_2M_FILE = "LimiX-1_2M.ckpt"
+
+
+def _redirect_limix_cache(predictor_cls) -> None:
+    """The 1.0 predictor creates a cache folder on a hard-coded cluster path (``/mnt/public/infe_cache``) in its
+    constructor, although the cache is off by default. Use ``~/.cache`` where that path cannot be created."""
+    cache_cls = predictor_cls.CacheManager
+    original = cache_cls.__init__
+    if getattr(original, "_redirects_cache", False):
+        return
+
+    def init(self, cache_dir="/mnt/public/infe_cache", *args, **kwargs):
+        try:
+            original(self, cache_dir, *args, **kwargs)
+        except OSError:
+            fallback = os.path.join(os.path.expanduser("~"), ".cache", "limix", "infe_cache")
+            os.makedirs(fallback, exist_ok=True)
+            original(self, fallback, *args, **kwargs)
+
+    init._redirects_cache = True
+    cache_cls.__init__ = init
+
+
+def _build_limix_2m_predictor(*, X_np, y_fit, device_str, model_path, inference_config, cat_indices, seed, hps):
+    """``_build_and_fit_limix`` of TabArena's LimiX module with upstream's 1.0 predictor. No NaN-cleaning encoder wrap:
+    spectra have no missing values."""
+    import torch
+    from inference.v1_0.predictor import LimiXPredictor
+
+    _redirect_limix_cache(LimiXPredictor)
+    model = LimiXPredictor(
+        device=torch.device(device_str),
+        model_path=str(model_path),
+        inference_config=inference_config,
+        categorical_features_indices=cat_indices,
+        seed=int(seed),
+        **hps,
+    )
+    model._X_train = X_np
+    model._y_train = y_fit
+    return model
+
+
+def _route_limix_2m(limix_model_module) -> None:
+    """Send the 2M checkpoint to ``_build_limix_2m_predictor``; every other checkpoint keeps TabArena's builder. Done at
+    module level because both ``LimiXModel._fit`` and its many-class wrapper look the builder up there."""
+    original = limix_model_module._build_and_fit_limix
+    if getattr(original, "_routes_limix_2m", False):
+        return
+
+    def build(**kwargs):
+        is_2m = os.path.basename(str(kwargs["model_path"])) == _LIMIX_2M_FILE
+        return (_build_limix_2m_predictor if is_2m else original)(**kwargs)
+
+    build._routes_limix_2m = True
+    limix_model_module._build_and_fit_limix = build
+
+
+if Prep_LIMIX is None:
+    Prep_LIMIX_2M = None
+else:
+    import tabarena.models.limix.model as _limix_model_module
+
+    _route_limix_2m(_limix_model_module)
+    del _limix_model_module
+
+    class Prep_LIMIX_2M(Prep_LIMIX):  # noqa: N801
+        """LimiX-2M: ``Prep_LIMIX`` (retrieval-free configs included) with the 2M checkpoint."""
+
+        ag_key = "LIMIX-2M"
+        ag_name = "RamanBench-LimiX-2M"
+        _REPO = "stable-ai/LimiX-1_2M"
+        _FILE = _LIMIX_2M_FILE
+        _REVISION = "94d0cac52006ed11313c5886f60269cc617ebe4f"
+
+        @classmethod
+        def prefetch_weights(cls) -> str:
+            return _hf_checkpoint(cls._REPO, cls._FILE, cls._REVISION)
+
+        def _predict_proba(self, X, **kwargs):
+            # Upstream's 1.0 regression path drops the row axis of a one-row query and raises ("Dimension out of range");
+            # some v1 test folds have one spectrum (fuel_benchtop). Ask for the row twice and keep one answer.
+            if self.problem_type == "regression" and len(X) == 1:
+                return super()._predict_proba(X.iloc[[0, 0]], **kwargs)[:1]
+            return super()._predict_proba(X, **kwargs)
+
+        def _get_model_params(self, *args, **kwargs) -> dict:
+            params = super()._get_model_params(*args, **kwargs)
+            params.setdefault("model_path", self.prefetch_weights())
+            return params
+
+
 class Prep_KNN(_NoAugBase, KNNModel):  # noqa: N801
     """SNV normalises intensity scale so Euclidean distances reflect spectral shape."""
 
@@ -1487,6 +1650,8 @@ PREPROCESSED_MODELS = {
     "ILTM": Prep_ILTM,
     "LIMIX": Prep_LIMIX,
     "LIMIX2": Prep_LIMIX2,
+    "LIMIX2-1016": Prep_LIMIX2_1016,
+    "LIMIX-2M": Prep_LIMIX_2M,
     "APLR": Prep_APLR,
     "CTBOOST": Prep_CTBOOST,
     "TABLDM": Prep_TABLDM,

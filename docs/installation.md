@@ -49,7 +49,8 @@ Until then, every `Prep_*` class that wraps a `tabarena.models.*` model
 Raman-specific standalone architectures work without this step.
 
 Some models need their own install because their dependencies conflict with the
-main one (for example Lattice, which pins `torch==2.7.1`, and LimiX-2). They are in
+main one (for example Lattice, which pins `torch==2.7.1`, and LimiX-2, whose package
+LimiX-2M also uses). They are in
 `requirements-git-nodeps.txt`, installed with `pip install --no-deps -r`; its header says how.
 
 ## Option 3: full benchmark reproducibility
