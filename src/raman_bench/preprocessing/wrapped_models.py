@@ -1446,10 +1446,11 @@ def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
         return hf_hub_download(repo_id=repo, filename=filename, revision=revision)
 
 
-# LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX with the retrieval mechanism.
+# LimiX-2M (Stable AI, 2M parameters, classification and regression): the small LimiX, run without retrieval.
 # It subclasses ``Prep_LIMIX`` (TabArena's data handling: label encoding, subsampling, the many-class wrapper, target
 # scaling; and the lifted class cap) with the checkpoint ``stable-ai/LimiX-1_2M`` and TabArena's bundled
-# ``cls/reg_default_2M_retrieval.json``. The NETWORK is not TabArena's: the code vendored there cannot build this
+# ``cls/reg_default_noretrieval.json``. Not the 2M retrieval configs: retrieval groups the test rows and gives each group
+# the union of the training rows its members retrieve, so a prediction depends on the other test rows. The NETWORK is not TabArena's: the code vendored there cannot build this
 # checkpoint (its input encoder differs; ``KeyError: 'token_embed_dim'``). The 2M predictor is therefore upstream's own
 # 1.0 implementation, ``inference.v1_0`` of the LimiX package that already serves LimiX-2 (requirements-git-nodeps.txt),
 # so LimiX-2M needs the same Python >= 3.12 environment with a GPU.
@@ -1521,7 +1522,7 @@ else:
     del _limix_model_module
 
     class Prep_LIMIX_2M(Prep_LIMIX):  # noqa: N801
-        """LimiX-2M: ``Prep_LIMIX`` with the 2M checkpoint and its retrieval configs."""
+        """LimiX-2M: ``Prep_LIMIX`` with the 2M checkpoint and the retrieval-free configs."""
 
         ag_key = "LIMIX-2M"
         ag_name = "RamanBench-LimiX-2M"
@@ -1545,7 +1546,7 @@ else:
             params.setdefault("model_path", self.prefetch_weights())
             if "inference_config" not in params:
                 task = "cls" if self.problem_type in ("binary", "multiclass") else "reg"
-                params["inference_config"] = _limix_bundled_config(f"{task}_default_2M_retrieval.json")
+                params["inference_config"] = _limix_bundled_config(f"{task}_default_noretrieval.json")
             return params
 
 

@@ -3,8 +3,8 @@
 
 These are real fits. They run where the LimiX package is installed (requirements-git-nodeps.txt, Python >= 3.12) and the
 checkpoints are already in the Hugging Face cache, and are skipped elsewhere. They use the GPU if there is one; on a CPU,
-``triton`` (CUDA only) is stubbed. The retrieval configs of LimiX (16M) and LimiX-2M need a GPU: they group the test
-rows and give each group the union of the training rows its members retrieve.
+``triton`` (CUDA only) is stubbed. The retrieval configs of LimiX (16M) need a GPU: they group the test rows and give
+each group the union of the training rows its members retrieve. LimiX-2M runs without retrieval for that reason.
 """
 
 from __future__ import annotations
@@ -28,7 +28,10 @@ def _cached(repo: str, filename: str) -> bool:
     return isinstance(try_to_load_from_cache(repo, filename, revision=_REVISIONS[repo]), str)
 
 
-_REVISIONS = {"stable-ai/LimiX-2-1016": "bbbf26c5316c6f2f7a994063447ab3deaedc8ec5"}
+_REVISIONS = {
+    "stable-ai/LimiX-2-1016": "bbbf26c5316c6f2f7a994063447ab3deaedc8ec5",
+    "stable-ai/LimiX-1_2M": "94d0cac52006ed11313c5886f60269cc617ebe4f",
+}
 
 
 @pytest.fixture
@@ -75,13 +78,21 @@ def _assert_independent(model_cls, problem_type, n_train, n_test, n_features):
 
 @pytest.mark.xfail(reason="LimiX's retrieval clusters the test rows (use_cluster)", strict=False)
 @pytest.mark.parametrize("problem_type", ["multiclass", "regression"])
-@pytest.mark.parametrize("name", ["Prep_LIMIX", "Prep_LIMIX_2M"])
-def test_retrieval_prediction_ignores_other_query_rows(name, problem_type):
+def test_retrieval_prediction_ignores_other_query_rows(problem_type):
     if not _gpus():
         pytest.skip("LimiX's retrieval needs a GPU")
-    from raman_bench.preprocessing import wrapped_models
+    from raman_bench.preprocessing.wrapped_models import Prep_LIMIX
 
-    _assert_independent(getattr(wrapped_models, name), problem_type, n_train=600, n_test=120, n_features=50)
+    _assert_independent(Prep_LIMIX, problem_type, n_train=600, n_test=120, n_features=50)
+
+
+@pytest.mark.parametrize("problem_type", ["multiclass", "regression"])
+def test_limix_2m_prediction_ignores_other_query_rows(problem_type, cpu_triton):
+    if not _cached("stable-ai/LimiX-1_2M", "LimiX-1_2M.ckpt"):
+        pytest.skip("LimiX-2M checkpoint not in the Hugging Face cache")
+    from raman_bench.preprocessing.wrapped_models import Prep_LIMIX_2M
+
+    _assert_independent(Prep_LIMIX_2M, problem_type, n_train=60, n_test=12, n_features=8)
 
 
 @pytest.mark.parametrize("problem_type", ["multiclass", "regression"])

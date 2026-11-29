@@ -104,6 +104,8 @@ def test_2m_defaults_to_its_checkpoint_and_configs(monkeypatch):
     cls_params, reg_params = params("multiclass"), params("regression")
     assert cls_params["model_path"] == reg_params["model_path"] == "/cache/LimiX-1_2M.ckpt"
     assert cls_params["inference_config"] != reg_params["inference_config"]  # the classification and the regression config
+    # retrieval makes a prediction depend on the other test rows (test_limix_query_independence.py)
+    assert not any(p["retrieval_config"]["use_retrieval"] for p in cls_params["inference_config"] + reg_params["inference_config"])
     custom = params("regression", inference_config=[{"x": 1}])
     assert custom["inference_config"] == [{"x": 1}]  # an explicit setting wins
 
