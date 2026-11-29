@@ -59,14 +59,16 @@ def _assert_independent(model_cls, problem_type, n_train, n_test, n_features):
     other = test.copy()
     other.iloc[kept:] = other.iloc[kept:] * 5 + 3
     together = np.asarray(model.predict_proba(test))[:kept]
+    again = np.asarray(model.predict_proba(test))[:kept]  # control: run-to-run noise on identical input
     changed = np.asarray(model.predict_proba(other))[:kept]
     alone = np.asarray(model.predict_proba(test[:kept]))
 
     tolerance = 1e-4 * (float(y.std()) if problem_type == "regression" else 1.0)
     if _gpus():
         tolerance *= 10  # mixed precision
-    print(f"{model_cls.__name__} {problem_type}: other rows changed {np.abs(together - changed).max():.2e}, "
+    print(f"{model_cls.__name__} {problem_type}: same call twice {np.abs(together - again).max():.2e}, other rows changed {np.abs(together - changed).max():.2e}, "
           f"without them {np.abs(together - alone).max():.2e}, tolerance {tolerance:.2e}", flush=True)
+    np.testing.assert_allclose(again, together, atol=tolerance)
     np.testing.assert_allclose(changed, together, atol=tolerance)
     np.testing.assert_allclose(alone, together, atol=tolerance)
 
