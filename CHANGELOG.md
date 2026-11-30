@@ -12,6 +12,14 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- The group id kept for the inner group folds (`inner_group_folds`, default since 1.5.0) was part of the table the
+  preprocessing recipe was fitted on and the augmentation worked on. Models drop it before training, but the Raman
+  deep-learning models augment their training spectra: their noise was scaled by a standard deviation that included the
+  group codes, and a missing code made it NaN. PLS could fail with "array must not contain infs or NaNs". Results of
+  augmenting models on grouped datasets made with the earlier code are affected.
+
 ### Changed
 
 - Benchmark v1 reads the HF mirror at its tag `v1` instead of the branch `main` (`raman_bench.benchmark.MIRROR_REVISION`),

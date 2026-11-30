@@ -1237,12 +1237,18 @@ class RamanPreprocessingMixin:
             # (see ``_preprocess_fit``/``_preprocess_transform`` below),
             # rather than raising here and breaking every model that never
             # uses this step.
+            # The group id of the inner group folds is still in X here (``_preprocess`` drops it later). It is not
+            # part of the spectrum: fitting or augmenting with it adds a column of group codes (NaN for a code
+            # AutoGluon does not know), which inflated the augmentation noise and broke Savitzky-Golay.
+            from raman_bench.splitting import GROUP_COL
+
+            spectra = X.drop(columns=[GROUP_COL], errors="ignore")
             try:
-                self._wavenumbers = X.columns.to_numpy(dtype=float)
+                self._wavenumbers = spectra.columns.to_numpy(dtype=float)
             except (TypeError, ValueError):
                 self._wavenumbers = None
 
-            X_np = X.values.astype(np.float64)
+            X_np = spectra.values.astype(np.float64)
             logger.info(
                 "Fit preprocessing — %d spectra (%s)",
                 len(X_np),
@@ -1319,7 +1325,12 @@ class RamanPreprocessingMixin:
                         mixup_alpha=mixup_alpha,
                         label_type=label_type,
                     )
-                    X = pd.DataFrame(X_aug, columns=X.columns, index=range(len(X_aug)))
+                    augmented = pd.DataFrame(X_aug, columns=spectra.columns, index=range(len(X_aug)))
+                    if GROUP_COL in X.columns:
+                        # AutoGluon still expects the column; ``_preprocess`` drops it, so any value of its dtype does.
+                        augmented[GROUP_COL] = X[GROUP_COL].iloc[np.zeros(len(augmented), dtype=int)].values
+                        augmented = augmented[X.columns]
+                    X = augmented
                     y_name = y.name if hasattr(y, "name") else "target"
                     y = pd.Series(y_np, name=y_name, index=X.index)
                     # The wrapped model now fits on fresh random copies: _spectrumwise must
