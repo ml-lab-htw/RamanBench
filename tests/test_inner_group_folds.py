@@ -57,6 +57,36 @@ def test_models_drop_the_group_column_before_fitting():
     assert list(model._preprocess(X).columns) == ["f0", "f1"]
 
 
+def test_group_column_is_not_part_of_the_recipe_fit_or_the_augmentation(monkeypatch, tmp_path):
+    """The recipe is fitted and the spectra are augmented before ``_preprocess`` drops the group id. A missing group
+    code (NaN) must not reach either: it broke PLS's Savitzky-Golay fit and turned the augmentation noise into NaN."""
+    import raman_bench.preprocessing.mixin as mixin
+    from raman_bench.models.custom.deepcnn.model import Prep_DEEPCNN
+    from raman_bench.preprocessing.bridge_bases import SklearnAutoGluonBridge
+
+    seen = {}
+    augment = mixin.augment_spectra
+
+    def spy_augment(X, y, **kwargs):
+        seen["augment"] = X
+        return augment(X, y, **kwargs)
+
+    monkeypatch.setattr(mixin, "augment_spectra", spy_augment)
+    monkeypatch.setattr(SklearnAutoGluonBridge, "_fit", lambda self, X, y, **kwargs: seen.update(model=X))
+
+    X = pd.DataFrame(np.random.default_rng(0).normal(size=(12, 30)), columns=[str(400.0 + i) for i in range(30)])
+    X[GROUP_COL] = pd.Categorical([0, 0, 1, 1, 2, None] * 2)
+    y = pd.Series([0, 1] * 6, name="y")
+    model = Prep_DEEPCNN(problem_type="binary", path=str(tmp_path), name="m", hyperparameters={"prep_aug_n": 2})
+    model.initialize()
+    model._fit(X=X, y=y)
+
+    assert seen["augment"].shape == (12, 30) and np.isfinite(seen["augment"]).all()
+    assert model._wavenumbers is not None and len(model._wavenumbers) == 30
+    assert list(seen["model"].columns) == list(X.columns) and len(seen["model"]) == 36
+    assert np.isfinite(seen["model"].drop(columns=[GROUP_COL]).to_numpy()).all()
+
+
 def test_group_column_leaves_the_feature_metadata_too():
     pytest.importorskip("autogluon.tabular")
     from autogluon.common.features.feature_metadata import FeatureMetadata
