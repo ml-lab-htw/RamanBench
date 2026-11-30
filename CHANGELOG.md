@@ -40,6 +40,7 @@ The full rules are in [RELEASING.md](RELEASING.md).
   GPU, like LimiX-2.
 - **LimiX** (`LIMIX`, 16M) runs without retrieval, under the new result name `RamanBench-LimiX-NoRetrieval`; its results are
   rerun. With retrieval, a prediction depended on the other test rows.
+- Benchmark v1 lists LimiX-2-1016 as its own entry next to the published LiMiX-2; v2 runs only the 1016 checkpoint.
 - **FTFM** (`FTFM`, Grabocka group, arXiv 2610.25558, classification only) is in the v1 scope: the model was already wired, but never run.
   Its own coding for more than ten classes failed in TabArena's wrapper (each sub-ensemble refit on all classes); fixed in `Prep_FTFM`.
 - `tests/test_configs_v1.py`: the v1 scope, target list, core target list, exclusions and dataset lists agree with each other (same targets, exclusion reasons, datasets and models).
