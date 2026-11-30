@@ -28,4 +28,4 @@ lattice @ git+https://github.com/hachure-ai/Lattice.git@e106f9fba5994f85aca9593a
 # The commit is the one tabarena's LimiX-2 wrapper was written against (see
 # tabarena.models.limix_2.info.ModelInfo.pip_extra). Bump it deliberately.
 # Python 3.12 only (LimiX requires it): the cluster's main image is 3.11 and skips this line.
-LimiX @ git+https://github.com/limix-ldm-ai/LimiX.git@774aa3e1a994cbe38f33758e3d663e9951855554 ; python_version >= "3.12"
+LimiX @ git+https://github.com/limix-ldm-ai/LimiX.git@a917fa052eb637db98318b65712def280055ec34 ; python_version >= "3.12"
