@@ -1448,6 +1448,19 @@ Prep_LIMIX2 = _make_optional_prep_class(
 )
 
 
+# LimiX-2-1016: TabArena's LimiX-2 model as it is (checkpoint ``stable-ai/LimiX-2-1016``, its inference configs and size
+# caps; requirements-git-nodeps.txt pins the LimiX commit it was written against) under its own ag_key and ag_name, next
+# to LIMIX2: the published LimiX-2 results (first checkpoint, older package) stay under "RamanBench-LimiX2".
+Prep_LIMIX2_1016 = _make_optional_prep_class(
+    "Prep_LIMIX2_1016",
+    LimiX2Model,
+    ag_key="LIMIX2-1016",
+    ag_name="RamanBench-LimiX2-1016",
+    _default_auxiliary_params_extra=_NO_FOUNDATION_MODEL_FEATURE_CAP,
+    _convert_proba_to_unified_form=_limix2_convert_proba_to_unified_form,
+)
+
+
 def _hf_checkpoint(repo: str, filename: str, revision: str) -> str:
     """Local path of a pinned Hugging Face checkpoint: the cache first (no network round trip on an offline node)."""
     from huggingface_hub import hf_hub_download
@@ -1639,6 +1652,7 @@ PREPROCESSED_MODELS = {
     "ILTM": Prep_ILTM,
     "LIMIX": Prep_LIMIX,
     "LIMIX2": Prep_LIMIX2,
+    "LIMIX2-1016": Prep_LIMIX2_1016,
     "LIMIX-2M": Prep_LIMIX_2M,
     "APLR": Prep_APLR,
     "CTBOOST": Prep_CTBOOST,
