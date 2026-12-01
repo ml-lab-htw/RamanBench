@@ -28,6 +28,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **TabPFN-4** (`TABPFN-V4`, Prior Labs) as a system on Prior Labs' hosted API (`tabpfn-client >= 0.11.0`, key in `TABPFN_TOKEN`).
+  One plain fit per outer fold, not through AutoGluon's bagging (the API ensembles 4 estimators itself), with the model
+  pinned to `v4_default` so a later change of the API's default cannot change results. No group column and no sample weights
+  are sent, as for every v1 model. The data of every fold is sent to Prior Labs; the open weights are announced for 2027.
+  `TabPFN35ThinkingSystemModel` gained hooks for this (`api_name`, `paced`, `_estimator_kwargs`); its behaviour is unchanged.
 - **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`), next to LimiX (16M):
   TabArena's LimiX data handling and retrieval-free configs with upstream's 1.0 network and predictor (`inference.v1_0` of the LimiX package
   used for LimiX-2), because the code vendored in TabArena cannot build this checkpoint. It runs without retrieval: LimiX's retrieval

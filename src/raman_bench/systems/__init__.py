@@ -89,6 +89,12 @@ def _tabpfn_thinking_cls():
     return TabPFN35ThinkingSystemModel
 
 
+def _tabpfn4_cls():
+    from raman_bench.systems._tabpfn4 import TabPFN4SystemModel
+
+    return TabPFN4SystemModel
+
+
 def _lgbm_prep_fte_cls():
     from raman_bench.systems.lgbm_prep_fte.system import LGBMPrepFTESystemModel
 
@@ -181,6 +187,15 @@ SYSTEMS: dict[str, System] = {
         env=("TABPFN_TOKEN",),
         notes="hosted API; the data of every fold is sent to Prior Labs",
         unlimited_time=True,
+    ),
+    # Prior Labs' hosted TabPFN-4 (tabpfn-client >= 0.11.0, API only until the open weights follow in 2027): one plain fit
+    # per outer fold, no bagging (see raman_bench.systems._tabpfn4). The key comes from TABPFN_TOKEN.
+    "TABPFN-V4": System(
+        "TABPFN-V4",
+        _tabpfn4_cls,
+        "TabPFN-V4",
+        env=("TABPFN_TOKEN",),
+        notes="hosted API; the data of every fold is sent to Prior Labs",
     ),
     # Yandex Research's LightGBM + TabPrep system (autogluon/tabarena#746, vendored in raman_bench.systems.lgbm_prep_fte):
     # a PriorTune-selected portfolio of 26 LightGBM configs (8 with TabPrep features), each an 8-fold bag, combined by

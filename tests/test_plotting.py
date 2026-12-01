@@ -379,6 +379,12 @@ def test_thinking_system_is_a_named_new_tabular_foundation_model(key, effort):
     assert model_info.display_name(key, mark=False) == name
 
 
+def test_tabpfn4_api_system_is_a_named_new_model_flagged_as_closed_api():
+    assert model_info.is_new("TABPFN-V4") and model_info.is_closed_api("TABPFN-V4")
+    assert model_info.display_name("TABPFN-V4") == "TabPFN v4 (API)" + model_info.CLOSED_API_MARK
+    assert model_info.provider("TABPFN-V4") == "Prior Labs"
+
+
 def test_pareto_optimal_models_stay_coloured_with_an_explicit_highlight():
     import matplotlib
 
