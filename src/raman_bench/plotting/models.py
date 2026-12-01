@@ -158,6 +158,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     # TabPFN-3.5's thinking mode runs only on Prior Labs' API (raman_bench.systems); one fit per outer fold.
     "TABPFN-V3.5-THINKING": ("TabPFN v3.5 Thinking high (API)", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-15
     "TABPFN-V3.5-THINKING-MAX": ("TabPFN v3.5 Thinking max (API)", "Tabular Foundation", 2026 + 8 / 12),
+    "TABPFN-V4": ("TabPFN v4 (API)", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-01; API only, weights in 2027
     "TABFM-PLUS": ("TabFM+", "Tabular Foundation", 2026 + 5 / 12),  # 2026-06-30, TabFM's ensemble interface
     # Time-series classifiers (classification only)
     "ROCKET": ("ROCKET", "TS Classification", 2019 + 9 / 12),  # Dempster et al., 2019-10
@@ -198,6 +199,7 @@ CLOSED_API = {
     "CHAKRA-TAB-FULL": "Closed-source hosted API (YHat Labs); model and code are not public.",
     "TABPFN-V3.5-THINKING": "Thinking mode runs only on Prior Labs' hosted API; the data of every fold is sent there.",
     "TABPFN-V3.5-THINKING-MAX": "Thinking mode runs only on Prior Labs' hosted API; the data of every fold is sent there.",
+    "TABPFN-V4": "TabPFN-4 runs only on Prior Labs' hosted API (open weights are announced for 2027); the data of every fold is sent there.",
 }
 CLOSED_API_MARK = "‡"
 
@@ -219,7 +221,7 @@ def _marks(model: str) -> list[tuple[str, str]]:
 #: Models highlighted as new in the ``elo_vs_time_new*`` figures (:func:`is_new`).
 NEW_MODELS = frozenset({
     "TABDPT-V1.3", "LIGHTPFN", "PRISMBOOST", "TABFM-PLUS", "CHAKRA-TAB", "CHAKRA-TAB-FULL", "HIVECOTEV2",
-    "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
+    "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "TABPFN-V4", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
 })
 
 
@@ -308,7 +310,7 @@ ORGANIZATION = {
     "FTFM": "University of Technology Nuremberg",
     "NORI": "Synthefy",
     "TABPFN-V3": "Prior Labs", "TABPFN-V3.5": "Prior Labs", "TABPFN-V3.5-FAST": "Prior Labs",
-    "TABPFN-V3.5-THINKING": "Prior Labs", "TABPFN-V3.5-THINKING-MAX": "Prior Labs",
+    "TABPFN-V3.5-THINKING": "Prior Labs", "TABPFN-V3.5-THINKING-MAX": "Prior Labs", "TABPFN-V4": "Prior Labs",
     "REALTABPFN-V2": "Prior Labs", "REALTABPFN-V2.5": "Prior Labs", "REALTABPFN-V2.6": "Prior Labs",
     "TA-EXAONE-TABULAR": "LG AI Research", "TABABAX": "TabAbax",
     "CAUSILO": "Nums AI", "CAUSILO-1.5": "Nums AI", "CAUSILO-1.5-LIGHT": "Nums AI",

@@ -56,7 +56,7 @@ interactive filtering by model category, task type and dataset domain.
 
 ## Departures from the protocol
 
-- Systems (Chakra-Tab, TabFM+, TabLDM+, TabPFN Thinking, LightGBM-Prep-FTE25) do their own validation
+- Systems (Chakra-Tab, TabFM+, TabLDM+, TabPFN Thinking, TabPFN-4, LightGBM-Prep-FTE25) do their own validation
   and ensembling, so they are fit once per outer fold instead of through AutoGluon's bagging (see
   [Models and systems](#models-and-systems)).
 - HIVE-COTE 2 gets 21,600 s per fit instead of 600 s, because aeon turns the budget into its own
