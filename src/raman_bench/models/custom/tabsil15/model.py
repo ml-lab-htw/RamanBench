@@ -5,8 +5,9 @@ in context, with no training on the task. The weights are read from the Hugging 
 at a fixed commit (``HUB_REVISION``, the commit the tag ``v1.5`` points to), so a later upload to the repo cannot change
 results. Inference uses the settings stored with the weights, which are the package defaults: 8 preprocessing members
 cycling through four numeric transforms, at most 768 original columns per member spread evenly over the members (a
-spectrum with thousands of wavenumbers is split across the members), no tuning. The ensemble's own ``random_state`` (0)
-is kept, so every bagged child draws the same members.
+spectrum with thousands of wavenumbers is split across the members), no tuning. ``random_state`` seeds the draws that
+make the members differ (each member's class order and, on a table wider than 768 columns, its share of the columns);
+the bridge sets it to each bagged child's AutoGluon seed, as for the other GPU-tier estimators (issue #171).
 """
 
 from __future__ import annotations
@@ -59,11 +60,17 @@ class TabSil15Model(BaseEstimator):
     """
 
     def __init__(
-        self, hub_repo: str = HUB_REPO, hub_revision: str = HUB_REVISION, device: str | None = None
+        self,
+        hub_repo: str = HUB_REPO,
+        hub_revision: str = HUB_REVISION,
+        device: str | None = None,
+        random_state: int = 0,
     ):
         self.hub_repo = hub_repo
         self.hub_revision = hub_revision
         self.device = device
+        # 0 is tabsil's own default; through the bridge it is the bagged child's seed
+        self.random_state = random_state
 
     def fit(self, X, y):
         try:
@@ -82,9 +89,11 @@ class TabSil15Model(BaseEstimator):
             "regression" if np.issubdtype(y_arr.dtype, np.floating) else "classification"
         )
         if self.problem_type_ == "regression":
-            self.model_ = TabSilRegressor(model, borders, device=device)
+            self.model_ = TabSilRegressor(
+                model, borders, device=device, random_state=self.random_state
+            )
         else:
-            self.model_ = TabSilClassifier(model, device=device)
+            self.model_ = TabSilClassifier(model, device=device, random_state=self.random_state)
         self.model_.fit(X_arr, y_arr)
         if self.problem_type_ == "classification":
             self.classes_ = self.model_.classes_

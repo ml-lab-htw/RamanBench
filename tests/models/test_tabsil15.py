@@ -97,6 +97,24 @@ def test_uses_the_default_inference_settings(tabsil15):
     assert est.random_state == 0
 
 
+def test_bridge_can_pass_the_bagged_childs_seed():
+    """The bridge sets ``random_state`` on GPU-tier estimators that take one (issue #171)."""
+    import inspect
+
+    from raman_bench.models.custom.tabsil15.model import TabSil15Model
+    from raman_bench.preprocessing.bridge_bases import _GPURequiredBridge
+
+    assert issubclass(Prep_TABSIL15, _GPURequiredBridge)
+    assert inspect.signature(TabSil15Model).parameters["random_state"].default == 0
+
+
+def test_random_state_reaches_the_ensemble(tabsil15):
+    X, y = _data(classes=["A", "B", "C"])
+    assert tabsil15(random_state=3).fit(X, y).model_.random_state == 3
+    X, y = _data()
+    assert tabsil15(random_state=5).fit(X, y).model_.random_state == 5
+
+
 def test_wide_spectra_are_split_over_the_members(tabsil15):
     """A spectrum wider than 768 columns, as most Raman datasets are, fits without dropping the task."""
     X, y = _data(n=40, f=2000)
