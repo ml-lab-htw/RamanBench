@@ -28,6 +28,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **TabSil 1.5** (`TABSIL-V1.5`, PyPI `tabsil>=0.2.2`, Apache-2.0, released 2026-12-04) as a model: one pretrained network
+  for classification and regression, run with its default inference (8 preprocessing members, at most 768 columns per
+  member, no tuning) through the protocol's bagging, with no per-model row cap or time-limit override. The weights are read
+  from the Hugging Face Hub repo `aiden-jeon/tabsil-1-5` at a fixed commit (the one the tag `v1.5` points to). `tabsil`
+  is added to the `models` extra.
 - **TabPFN-4** (`TABPFN-V4`, Prior Labs) as a system on Prior Labs' hosted API (`tabpfn-client >= 0.11.0`, key in `TABPFN_TOKEN`).
   One plain fit per outer fold, not through AutoGluon's bagging (the API ensembles 4 estimators itself), with the model
   pinned to `v4_default` so a later change of the API's default cannot change results. No group column and no sample weights
