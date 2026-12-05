@@ -12,6 +12,8 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-05
+
 ### Fixed
 
 - The group id kept for the inner group folds (`inner_group_folds`, default since 1.5.0) was part of the table the
