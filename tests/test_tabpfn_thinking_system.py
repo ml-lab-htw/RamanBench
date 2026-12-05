@@ -215,3 +215,35 @@ def test_fits_are_paced_through_one_lock_file(monkeypatch, tmp_path):
     system_module.wait_for_fit_slot()  # the second waits out the interval (another process would, too)
 
     assert len(sleeps) == 1 and sleeps[0] == pytest.approx(125, abs=1)
+
+
+@pytest.mark.parametrize("problem_type", ["classification", "regression"])
+def test_tabpfn4_is_one_pinned_plain_fit_without_thinking_arguments(fake_client, tmp_path, problem_type):
+    out = _run(tmp_path, problem_type, system_key="tabpfn-v4")
+
+    assert len(fake_client.fits) == 1 and len(fake_client.inits) == 1  # one fit per outer fold, no bag children
+    (init,) = fake_client.inits
+    assert init["model_path"] == "v4_default"  # pinned, not the client's default
+    assert isinstance(init["random_state"], int)
+    assert not any(k.startswith("thinking") for k in init)
+    assert out["framework"] == "TabPFN-V4" and out["method_metadata"]["api_calls"][0]["call"] == "fit"
+    assert out["method_metadata"]["api_server_info"] == {"service": "fake"}  # the server's model file is stored
+    assert len(out["simulation_artifacts"]["y_test_idx"]) == sum(fake_client.predicts)
+
+
+def test_tabpfn4_fits_are_not_paced_but_refusals_are_waited_out(fake_client, tmp_path, monkeypatch):
+    waits = []
+    monkeypatch.setattr(system_module, "wait_for_fit_slot", lambda: waits.append(1))
+    fake_client.fit_errors.append(RuntimeError("HTTP 429: Rate limit exceeded. Retry in 7 s"))
+
+    _run(tmp_path, "classification", system_key="tabpfn-v4")
+
+    assert not waits and len(fake_client.fits) == 1
+    assert 8.0 in fake_client.sleeps  # the server's wait plus one second
+
+
+def test_tabpfn4_without_a_key_names_itself(fake_client, tmp_path, monkeypatch):
+    monkeypatch.delenv("TABPFN_TOKEN")
+
+    with pytest.raises(Exception, match="TabPFN-4 needs its API key"):
+        _run(tmp_path, "classification", system_key="tabpfn-v4")
