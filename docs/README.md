@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/logo-dark.svg">
+    <img src="../assets/logo/logo.svg" alt="RamanBench" width="320">
+  </picture>
+</p>
+
 # RamanBench documentation
 
 The [README](../README.md) is the short version. These pages hold the details.

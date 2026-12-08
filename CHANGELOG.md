@@ -12,6 +12,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- The RamanBench logo (`assets/logo/`: horizontal and stacked lockups in light and dark, the symbol, favicons, and a 1280x640
+  social preview image), shown at the top of the README and the docs index.
+
 ## [1.7.0] — 2026-12-05
 
 ### Fixed
