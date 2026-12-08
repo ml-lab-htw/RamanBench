@@ -12,6 +12,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
+  TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
+  `s-marton/GRANDE`, MIT).
+
 ## [1.7.0] — 2026-12-05
 
 ### Fixed
