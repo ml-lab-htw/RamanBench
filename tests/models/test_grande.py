@@ -89,6 +89,24 @@ class TestGrandeModel:
         pred = GrandeModel(**FAST).fit(X, target.astype(np.float32)).predict(X)
         assert pred.shape == (len(X),) and np.isfinite(pred).all()
 
+    def test_constant_columns_are_dropped_not_fatal(self):
+        """GRANDE's numeric embeddings raise on a constant column; the wrapper fits on the columns that vary."""
+        from raman_bench.models.custom.grande.model import GrandeModel
+
+        X, y = _data()
+        X[:, 3] = 1.0  # constant
+        X[:, 5] = np.nan  # all missing
+        m = GrandeModel(**FAST).fit(X, y)
+        assert m.keep_columns_.sum() == X.shape[1] - 2 and not m.keep_columns_[3] and not m.keep_columns_[5]
+        assert m.predict_proba(X).shape == (len(X), 3)
+
+    def test_all_constant_columns_raise(self):
+        from raman_bench.models.custom.grande.model import GrandeModel
+
+        X, y = _data()
+        with pytest.raises(ValueError, match="constant"):
+            GrandeModel(**FAST).fit(np.ones_like(X), y)
+
     def test_time_limit_is_forwarded(self):
         from raman_bench.models.custom.grande.model import GrandeModel
 

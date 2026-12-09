@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 from sklearn.base import BaseEstimator
 
@@ -105,20 +107,28 @@ class GrandeModel(BaseEstimator):
         except ImportError as e:
             raise ImportError("GrandeModel requires GRANDE. Install with: pip install -r requirements-git.txt") from e
 
+        X_arr = _to_numpy(X)
+        # GRANDE's numeric embeddings (rtdl) bin every column and raise on a constant one, which small
+        # training splits of the spectra produce: fit on the columns that vary, and predict on the same.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # nanmax of an all-NaN column
+            self.keep_columns_ = np.nanmax(X_arr, axis=0) > np.nanmin(X_arr, axis=0)
+        if not self.keep_columns_.any():
+            raise ValueError("GRANDE: every column of the training data is constant.")
         y_arr = np.asarray(y)
         self.is_regression_ = bool(np.issubdtype(y_arr.dtype, np.floating))
         estimator_cls = GRANDERegressor if self.is_regression_ else GRANDEClassifier
         self.model_ = estimator_cls(**self.get_params())
-        self.model_.fit(_to_numpy(X), y_arr, time_limit=time_limit)
+        self.model_.fit(X_arr[:, self.keep_columns_], y_arr, time_limit=time_limit)
         if not self.is_regression_:
             self.classes_ = self.model_.classes_
         return self
 
     def predict(self, X):
-        return self.model_.predict(_to_numpy(X))
+        return self.model_.predict(_to_numpy(X)[:, self.keep_columns_])
 
     def predict_proba(self, X):
-        proba = self.model_.predict_proba(_to_numpy(X))
+        proba = self.model_.predict_proba(_to_numpy(X)[:, self.keep_columns_])
         return proba[:, 1] if len(self.classes_) == 2 else proba
 
 
