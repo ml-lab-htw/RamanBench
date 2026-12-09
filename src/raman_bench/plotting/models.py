@@ -81,6 +81,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     # Tree-based
     "RF": ("Random Forest", "Tree-based", 2001 + 9 / 12),  # Breiman, 2001-10
     "XT": ("Extra Trees", "Tree-based", 2006.5),  # Geurts et al., 2006
+    "GRANDE": ("GRANDE", "Tree-based", 2023 + 8 / 12),  # Marton et al., arXiv 2023-09 (ICLR 2024); PyTorch rewrite 2026-10
     # Gradient boosting
     "XGB": ("XGBoost", "Gradient Boosting", 2014 + 2 / 12),  # 2014-03
     "GBM": ("LightGBM", "Gradient Boosting", 2016 + 8 / 12),  # 2016-09
