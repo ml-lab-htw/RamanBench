@@ -14,18 +14,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
-- A one-colour lockup and a dark symbol in `assets/logo/`.
-
-### Changed
-
-- New logo (spectrum on a bench line, tallest peak in the accent colour; wordmark in IBM Plex Sans): `assets/logo/` holds the
-  horizontal and stacked lockups in light and dark, the symbol, favicons and the social preview image. File names are unchanged.
-
 - **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
   TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
   `s-marton/GRANDE`, MIT).
-- The RamanBench logo (`assets/logo/`: horizontal and stacked lockups in light and dark, the symbol, favicons, and a 1280x640
-  social preview image), shown at the top of the README and the docs index.
+- The RamanBench logo (`assets/logo/`: spectrum on a bench line, horizontal and stacked lockups in light and dark, a
+  one-colour lockup, the symbol, favicons, and a 1280x640 social preview image), shown at the top of the README and the
+  docs index.
 
 ## [1.7.0] — 2026-12-05
 
