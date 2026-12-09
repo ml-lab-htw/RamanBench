@@ -4,6 +4,7 @@ import warnings
 
 import numpy as np
 from sklearn.base import BaseEstimator
+from sklearn.model_selection import train_test_split
 
 from raman_bench.preprocessing.bridge_bases import (
     SklearnAutoGluonBridge,
@@ -14,6 +15,31 @@ from raman_bench.preprocessing.bridge_bases import (
 
 def _to_numpy(X) -> np.ndarray:
     return X.values if hasattr(X, "values") else np.asarray(X)
+
+
+def _holdout_indices(y: np.ndarray, classification: bool, fraction: float = 0.2) -> tuple[np.ndarray, np.ndarray]:
+    """Row indices of GRANDE's own early-stopping split (stratified, seed 0, single-sample classes stay in training).
+
+    Mirrors ``GRANDE.estimator._GRANDEBase._train_val_split`` so that handing the split to ``fit`` explicitly changes
+    nothing; ``tests/models/test_grande.py`` compares the two.
+    """
+    idx = np.arange(len(y))
+    stratify = y if classification else None
+    rare_idx = np.array([], dtype=int)
+    if stratify is not None:
+        values, counts = np.unique(y, return_counts=True)
+        rare = values[counts < 2]
+        if len(rare) > 0:
+            rare_mask = np.isin(y, rare)
+            rare_idx = np.flatnonzero(rare_mask)
+            idx, stratify = idx[~rare_mask], y[~rare_mask]
+    try:
+        train, val = train_test_split(idx, test_size=fraction, shuffle=True, random_state=0, stratify=stratify)
+    except ValueError:
+        if stratify is None:
+            raise
+        train, val = train_test_split(idx, test_size=fraction, shuffle=True, random_state=0, stratify=None)
+    return np.concatenate([train, rare_idx]).astype(int), val
 
 
 class GrandeModel(BaseEstimator):
@@ -107,19 +133,22 @@ class GrandeModel(BaseEstimator):
         except ImportError as e:
             raise ImportError("GrandeModel requires GRANDE. Install with: pip install -r requirements-git.txt") from e
 
-        X_arr = _to_numpy(X)
-        # GRANDE's numeric embeddings (rtdl) bin every column and raise on a constant one, which small
-        # training splits of the spectra produce: fit on the columns that vary, and predict on the same.
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)  # nanmax of an all-NaN column
-            self.keep_columns_ = np.nanmax(X_arr, axis=0) > np.nanmin(X_arr, axis=0)
-        if not self.keep_columns_.any():
-            raise ValueError("GRANDE: every column of the training data is constant.")
-        y_arr = np.asarray(y)
+        X_arr, y_arr = _to_numpy(X), np.asarray(y)
         self.is_regression_ = bool(np.issubdtype(y_arr.dtype, np.floating))
         estimator_cls = GRANDERegressor if self.is_regression_ else GRANDEClassifier
+        # GRANDE's numeric embeddings (rtdl) bin every column and raise on a constant one, and its robust scaler is
+        # fitted on the training part of its early-stopping split only: a column whose second value falls into the
+        # validation rows is constant in training, which small spectral datasets produce often. So the split is made
+        # here (the same one GRANDE would make) and the model is fit on the columns that vary in its training part.
+        train, val = _holdout_indices(y_arr, classification=not self.is_regression_)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # nanmax of an all-NaN column
+            self.keep_columns_ = np.nanmax(X_arr[train], axis=0) > np.nanmin(X_arr[train], axis=0)
+        if not self.keep_columns_.any():
+            raise ValueError("GRANDE: every column of the training data is constant.")
+        X_kept = X_arr[:, self.keep_columns_]
         self.model_ = estimator_cls(**self.get_params())
-        self.model_.fit(X_arr[:, self.keep_columns_], y_arr, time_limit=time_limit)
+        self.model_.fit(X_kept[train], y_arr[train], X_val=X_kept[val], y_val=y_arr[val], time_limit=time_limit)
         if not self.is_regression_:
             self.classes_ = self.model_.classes_
         return self

@@ -89,15 +89,39 @@ class TestGrandeModel:
         pred = GrandeModel(**FAST).fit(X, target.astype(np.float32)).predict(X)
         assert pred.shape == (len(X),) and np.isfinite(pred).all()
 
-    def test_constant_columns_are_dropped_not_fatal(self):
-        """GRANDE's numeric embeddings raise on a constant column; the wrapper fits on the columns that vary."""
-        from raman_bench.models.custom.grande.model import GrandeModel
+    @pytest.mark.parametrize("classification", [True, False])
+    @pytest.mark.parametrize("n_rare", [0, 1])
+    def test_holdout_is_the_split_grande_makes_itself(self, classification, n_rare):
+        """Handing GRANDE the split explicitly must not change which rows it trains on."""
+        import pandas as pd
+        from GRANDE import GRANDEClassifier, GRANDERegressor
+
+        from raman_bench.models.custom.grande.model import _holdout_indices
+
+        X, y = _data(n=61, k=3)
+        if classification:
+            y = y.copy(); y[:n_rare] = "rare"
+            y_enc = np.unique(y, return_inverse=True)[1].astype(np.float32)
+            est = GRANDEClassifier(); est.objective_ = "multiclass"
+        else:
+            y_enc = (X[:, 0] + np.arange(len(X)) * 0.01).astype(np.float32)
+            est = GRANDERegressor(); est.objective_ = "regression"
+        train, val = _holdout_indices(y if classification else y_enc, classification)
+        frame = pd.DataFrame(X)
+        ref_tr, ref_va, _, _ = est._train_val_split(frame, y_enc)
+        assert list(ref_tr.index) == list(train) and list(ref_va.index) == list(val)
+
+    def test_column_that_varies_only_in_the_validation_rows_is_dropped(self):
+        """GRANDE fits its scaler on the training rows of its split: a column whose second value is held out is constant there."""
+        from raman_bench.models.custom.grande.model import GrandeModel, _holdout_indices
 
         X, y = _data()
-        X[:, 3] = 1.0  # constant
+        _, val = _holdout_indices(y, classification=True)
+        X[:, 3] = 1.0
+        X[val[0], 3] = 2.0  # varies in X, constant in the training rows
         X[:, 5] = np.nan  # all missing
         m = GrandeModel(**FAST).fit(X, y)
-        assert m.keep_columns_.sum() == X.shape[1] - 2 and not m.keep_columns_[3] and not m.keep_columns_[5]
+        assert not m.keep_columns_[3] and not m.keep_columns_[5] and m.keep_columns_.sum() == X.shape[1] - 2
         assert m.predict_proba(X).shape == (len(X), 3)
 
     def test_all_constant_columns_raise(self):
