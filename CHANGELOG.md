@@ -14,6 +14,9 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
+  TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
+  `s-marton/GRANDE`, MIT).
 - The RamanBench logo (`assets/logo/`: horizontal and stacked lockups in light and dark, the symbol, favicons, and a 1280x640
   social preview image), shown at the top of the README and the docs index.
 

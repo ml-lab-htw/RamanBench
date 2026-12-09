@@ -65,3 +65,10 @@ skrub
 # The weights (lbotecur/tabomics-v2.5, public) are downloaded from Hugging Face on first use. Bump the
 # commit deliberately: a published model name points to a fixed weights revision, the code does not.
 tabomics @ git+https://github.com/lbotecur/tabomics.git@0a8984fa0c47a2ecdcbbc80fdf4c4a92a456d712
+
+# --- GRANDE -----------------------------------------------------------------------------------
+# GRANDE (Prep_GRANDE), gradient-based decision tree ensembles (MIT). PyPI forbids git dependencies, so it is
+# not a pyproject extra. Its dependencies (torch, numpy, pandas, scikit-learn, category-encoders,
+# rtdl-num-embeddings) are ranges the image already satisfies except the last two, so it installs with them.
+# Head of master on 2026-10-20 (version 1.0.0); bump the commit deliberately.
+GRANDE @ git+https://github.com/s-marton/GRANDE.git@db79c86060f06c15f46c3bfb9207dc30c3cb91ae
