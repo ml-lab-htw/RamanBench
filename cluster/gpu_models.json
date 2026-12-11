@@ -63,11 +63,8 @@
     "LATTICE",
     "LATTICE-TINY",
     "TABOMICS",
-<<<<<<< HEAD
-    "FLEXTAB",
-=======
     "EPICL",
->>>>>>> origin/main
+    "FLEXTAB",
     "TABSIL-V1.5",
     "TABSWIFT",
     "XRFM"
