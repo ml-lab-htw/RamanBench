@@ -14,6 +14,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **LightPFN-2** (`LIGHTPFN2`, lightpfn 2.0.1, Apache-2.0; autogluon/tabarena#779, #781) as a model next to LightPFN 1.5.1, which
+  stays as it is: a 27.5M classifier and a 27.7M regressor pretrained on synthetic data, TabArena's wrapper with the default config
+  through the protocol's bagging. `lightpfn==2.0.1` conflicts with the `lightpfn==1.5.1` of the image, so it is installed where
+  LightPFN-2 runs.
 - **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
   TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
   `s-marton/GRANDE`, MIT).
