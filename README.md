@@ -1,4 +1,9 @@
-# RamanBench
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ml-lab-htw/RamanBench/main/assets/logo/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/ml-lab-htw/RamanBench/main/assets/logo/logo.svg" alt="RamanBench" width="420">
+  </picture>
+</p>
 
 [![PyPI](https://img.shields.io/pypi/v/raman-bench)](https://pypi.org/project/raman-bench/)
 [![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-blue)](https://www.python.org)

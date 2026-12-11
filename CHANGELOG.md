@@ -12,6 +12,32 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- **LightPFN-2** (`LIGHTPFN2`, lightpfn 2.0.1, Apache-2.0; autogluon/tabarena#779, #781) as a model next to LightPFN 1.5.1, which
+  stays as it is: a 27.5M classifier and a 27.7M regressor pretrained on synthetic data, TabArena's wrapper with the default config
+  through the protocol's bagging. `lightpfn==2.0.1` conflicts with the `lightpfn==1.5.1` of the image, so it is installed where
+  LightPFN-2 runs.
+- **FlexTab** (`FLEXTAB`, SAP, Apache-2.0, arXiv:2606.30336; github.com/SAP-samples/flextab) as a model: a flexible encoder-decoder
+  tabular foundation model for in-context learning, classification and regression, run with the package defaults (context of
+  at most 8192 rows, 8-fold bagging for larger tables, at most 499 random columns per bag for wide spectra) through the protocol's
+  bagging. The checkpoint (`SAP/FlexTab`) and the sentence embedder it uses (`all-MiniLM-L6-v2`) are read from Hugging Face at fixed
+  commits. The package needs Python 3.12 and `torch==2.10.0`, so it runs in the FirePFN image with the package installed on top
+  (`requirements-git-flextab.txt`), not in the main image.
+- **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
+  TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
+  `s-marton/GRANDE`, MIT).
+- The RamanBench logo (`assets/logo/`: spectrum on a bench line, horizontal and stacked lockups in light and dark, a
+  one-colour lockup, the symbol, favicons, and a 1280x640 social preview image), shown at the top of the README and the
+  docs index.
+
+### Changed
+
+- The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it. The default thinking effort (high) has no suffix either: "TabPFN v3.5 Thinking" and "TabPFN v3.5 Thinking max".
+- `TABPFN-V3.5-THINKING-MAX` is out of the leaderboard scope: only the default effort (high) of the thinking system is listed. The system and its results stay.
+
+## [1.7.0] — 2026-12-05
+
 ### Fixed
 
 - The group id kept for the inner group folds (`inner_group_folds`, default since 1.5.0) was part of the table the
@@ -34,6 +60,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **EpICL** (`EPICL`, PyPI `epicl>=0.1.0`, BSD-3-Clause, arXiv:2612.04473) as a model, regression only (like `NORI`; a
+  classification task is skipped): a pretrained in-context regressor that keeps NVIDIA's Kumo-Tabular trunk frozen and retrains
+  its last layers, run with the package defaults (large, not latent, 16 estimators, exact conditioning) through the protocol's
+  bagging, scored on its predictive mean. The weights are read from the Hugging Face Hub repo `PotoSacho/epicl` at a fixed
+  commit (the one the tag `v1.0.0` points to). `epicl` is added to the `models` extra.
 - `tests/test_configs_v2.py`: v2's target list, exclusions, dataset lists and scope agree with each other, and its v1 targets are those of v1 unchanged.
 - **LimiX-2-1016** (`LIMIX2-1016`, Stable AI, released 2026-11-10; `stable-ai/LimiX-2-1016`, classification and regression) replaces
   LimiX-2 on the leaderboard. It is TabArena's LimiX-2 model with its own results folder. `LIMIX2` leaves the v1 scope; its
@@ -41,6 +72,20 @@ The full rules are in [RELEASING.md](RELEASING.md).
 - The LimiX package pin moves from `774aa3e` to `a917fa0`, the commit TabArena's wrapper is written against. With the old one,
   preprocessing was fitted on training and test rows together, so a prediction depended on the other test rows; the earlier
   `LIMIX2` results were made that way. `tests/models/test_limix_query_independence.py` checks it with real fits.
+- **TabSil 1.5** (`TABSIL-V1.5`, PyPI `tabsil>=0.2.2`, Apache-2.0, released 2026-12-04) as a model: one pretrained network
+  for classification and regression, run with its default inference (8 preprocessing members, at most 768 columns per
+  member, no tuning) through the protocol's bagging, with no per-model row cap or time-limit override. The weights are read
+  from the Hugging Face Hub repo `aiden-jeon/tabsil-1-5` at a fixed commit (the one the tag `v1.5` points to). `tabsil`
+  is added to the `models` extra.
+- **TabPFN-4 Thinking** (`TABPFN-V4-THINKING`, Prior Labs) on the hosted API, the `TABPFN-V3.5-THINKING` setup with the model pinned
+  to `v4_default`: one thinking fit per outer fold at effort `high`, not through AutoGluon's bagging, paced to the account's
+  thinking limit, with the API's own timeout cap for TabPFN-4 (`TabPFN35ThinkingSystemModel` takes an `api_version` for it).
+  Results in `TabPFN-V4-Thinking-high`. The data of every fold is sent to Prior Labs.
+- **TabPFN-4** (`TABPFN-V4`, Prior Labs) as a system on Prior Labs' hosted API (`tabpfn-client >= 0.11.0`, key in `TABPFN_TOKEN`).
+  One plain fit per outer fold, not through AutoGluon's bagging (the API ensembles 4 estimators itself), with the model
+  pinned to `v4_default` so a later change of the API's default cannot change results. No group column and no sample weights
+  are sent, as for every v1 model. The data of every fold is sent to Prior Labs; the open weights are announced for 2027.
+  `TabPFN35ThinkingSystemModel` gained hooks for this (`api_name`, `paced`, `_estimator_kwargs`); its behaviour is unchanged.
 - **LimiX-2M** (`LIMIX-2M`, Stable AI, 2M parameters, classification and regression; `stable-ai/LimiX-1_2M`), next to LimiX (16M):
   TabArena's LimiX data handling and retrieval-free configs with upstream's 1.0 network and predictor (`inference.v1_0` of the LimiX package
   used for LimiX-2), because the code vendored in TabArena cannot build this checkpoint. It runs without retrieval: LimiX's retrieval
