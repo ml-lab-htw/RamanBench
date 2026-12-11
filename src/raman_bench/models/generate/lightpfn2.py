@@ -15,4 +15,4 @@ from raman_bench.models.generate._tabarena_adapter import (
 )
 from raman_bench.preprocessing.wrapped_models import Prep_LIGHTPFN2
 
-gen_lightpfn_2 = rebind_tabarena_generator(_upstream, require_available(Prep_LIGHTPFN2, "LIGHTPFN2"))
+gen_lightpfn2 = rebind_tabarena_generator(_upstream, require_available(Prep_LIGHTPFN2, "LIGHTPFN2"))
