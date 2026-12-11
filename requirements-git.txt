@@ -8,7 +8,11 @@
 # requirements-git-nodeps.txt.
 #
 # --- tabarena ---------------------------------------------------------------------------------
-# tabarena, pinned to a commit of autogluon/tabarena main (39c3b4a8, 2026-11-20).
+# tabarena, pinned to a commit of autogluon/tabarena main (54351caf, 2026-12-09).
+#
+# LightPFN-2 (Prep_LIGHTPFN2) needs `lightpfn==2.0.1`, which conflicts with the `lightpfn==1.5.1` of the
+# `lightpfn` extra above (the 1.5.1 entrant stays in the image). Install the 2.0.1 package where LightPFN-2 runs:
+# `pip install lightpfn==2.0.1` on top of the image (the cluster pods do this at start).
 #
 # In a non-fresh env use `--force-reinstall`: pip matches on the version string, so it
 # silently skips this line if any tabarena 0.1.0 is already installed. Check
@@ -24,7 +28,7 @@
 #                 torch>=2.8. Install it on top with requirements-git-nodeps.txt.
 #   seldon        neuralk-oss needs a structured-data-models build that conflicts with
 #                 kumo_tabular. Use `pip install "tabarena[seldon]"` in its own env.
-tabarena[tabicl,ebm,search_spaces,realmlp,tabdpt,tabm,perpetualboosting,chimeraboost,nori,tabldm,kumo_tabular,lightpfn,prismboost,ftfm,tababax,inpriora,tabpack] @ git+https://github.com/autogluon/tabarena.git@39c3b4a8dcd18633551f9b1ff0585948250d8435#subdirectory=packages/tabarena
+tabarena[tabicl,ebm,search_spaces,realmlp,tabdpt,tabm,perpetualboosting,chimeraboost,nori,tabldm,kumo_tabular,lightpfn,prismboost,ftfm,tababax,inpriora,tabpack] @ git+https://github.com/autogluon/tabarena.git@54351caf9dde531c3fe1a5f792969c80705ec93b#subdirectory=packages/tabarena
 
 # tabicl is pinned exactly: tabarena's extra is `tabicl>=2.0.0`, and a checkpoint with a key
 # an older build does not know either fails to load or silently changes the architecture.
@@ -46,7 +50,7 @@ sap_rpt_oss @ git+https://github.com/SAP-samples/sap-rpt-1-oss.git@a323a0aff976f
 exaonetabular @ git+https://github.com/LGAI-Research/EXAONE-Tabular.git@cf55bd2d74aeb9c0b5d5d4f509d05831251a827e
 
 # TabAbax -> Prep_TABABAX
-tababax @ git+https://github.com/tababax-research/TabAbax.git@125d26850015597ed371993f3a00375806c0f32c
+tababax @ git+https://github.com/tababax-research/TabAbax.git@1de24dd94ab40dc7671543c5c1575f7c8b908be0
 
 # Installed separately, with --no-deps, because both cap transformers<5 while synthefy-nori
 # needs transformers>=5 (the Dockerfile does this):

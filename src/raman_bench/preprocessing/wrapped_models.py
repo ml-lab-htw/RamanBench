@@ -238,6 +238,8 @@ _OPTIONAL_TABARENA_MODEL_IMPORTS = {
     # cherry-picked onto the pin (requirements-git.txt). Own pip packages
     # (``lightpfn==1.0.0``, ``prismboost>=0.5.0``) via TabArena's extras of the same name.
     "LightPFNModel": "tabarena.models.lightpfn.model",
+    # LightPFN-2 (autogluon/tabarena#779, #781): a separate entrant next to LightPFN 1.5.1, own pip pin ``lightpfn==2.0.1``.
+    "LightPFN2Model": "tabarena.models.lightpfn_2.model",
     "FTFMModel": "tabarena.models.ftfm.model",
     "TabSTARv1p1Model": "tabarena.models.tabstar_v1p1.model",
     "TabH2OModel": "tabarena.models.tabh2o.model",
@@ -975,6 +977,11 @@ Prep_KUMO_TABULAR_SMALL = _make_optional_prep_class(
 # (``default_num_gpus = 1``) but runs on CPU too (``minimum_num_gpus = 0``). No
 # max_features/max_rows cap. ag_key "TA-LIGHTPFN" -> "LIGHTPFN" (staging prefix stripped).
 Prep_LIGHTPFN = _make_optional_prep_class("Prep_LIGHTPFN", LightPFNModel, ag_key="LIGHTPFN")
+# LightPFN-2 (2026-12-08, autogluon/tabarena#779/#781, lightpfn 2.0.1): a 27.5M classifier and a 27.7M regressor
+# pretrained on synthetic data, weights ueuegio/LightPFN@9bada837. Classification (more than ten classes handled
+# inside the package) and regression. GPU by default, runs on CPU too (``minimum_num_gpus = 0``). ag_key
+# "TA-LIGHTPFN-2" -> "LIGHTPFN2" (the key tabarena gives its results; staging prefix stripped).
+Prep_LIGHTPFN2 = _make_optional_prep_class("Prep_LIGHTPFN2", LightPFN2Model, ag_key="LIGHTPFN2")
 # FTFM (2026-10-25, autogluon/tabarena#679): binary/multiclass only, so in
 # CLASSIFICATION_ONLY_MODELS below. ag_key "TA-FTFM" -> "FTFM" (staging prefix stripped).
 #
@@ -1661,6 +1668,7 @@ PREPROCESSED_MODELS = {
     "KUMO-TABULAR-MEDIUM": Prep_KUMO_TABULAR_MEDIUM,
     "KUMO-TABULAR-SMALL": Prep_KUMO_TABULAR_SMALL,
     "LIGHTPFN": Prep_LIGHTPFN,
+    "LIGHTPFN2": Prep_LIGHTPFN2,
     "FTFM": Prep_FTFM,
     "TABSTAR_V1P1": Prep_TABSTAR_V1P1,
     "TABH2O": Prep_TABH2O,
