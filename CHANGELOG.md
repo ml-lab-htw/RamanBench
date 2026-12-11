@@ -21,6 +21,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
   one-colour lockup, the symbol, favicons, and a 1280x640 social preview image), shown at the top of the README and the
   docs index.
 
+### Changed
+
+- The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it.
+
 ## [1.7.0] — 2026-12-05
 
 ### Fixed
