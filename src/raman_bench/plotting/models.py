@@ -151,17 +151,18 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     "KUMO-TABULAR-MEDIUM": ("Kumo-Tabular (M)", "Tabular Foundation", 2026 + 8 / 12),
     "KUMO-TABULAR-SMALL": ("Kumo-Tabular (S)", "Tabular Foundation", 2026 + 8 / 12),
     "LIGHTPFN": ("LightPFN", "Tabular Foundation", 2026 + 9 / 12),  # 2026-10-05
+    "LIGHTPFN2": ("LightPFN-2", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-08 (lightpfn 2.0.1)
     "PRISMBOOST": ("PrismBoost", "Gradient Boosting", 2026 + 8 / 12),  # 2026-09
     "LGBM-PREP-FTE25": ("LightGBM-Prep-FTE25", "Gradient Boosting", 2026 + 10 / 12),  # 2026-11-23, Yandex Research
     # Hosted API (raman_bench.systems, scripts/run_system.py): pretrained tabular foundation
     # models fitted and ensembled behind YHat Labs' endpoint, closed source.
-    "CHAKRA-TAB": ("Chakra-Tab (API)", "Tabular Foundation", 2026 + 9 / 12),  # 2026-10
-    "CHAKRA-TAB-FULL": ("Chakra-Tab full (API)", "Tabular Foundation", 2026 + 9 / 12),
+    "CHAKRA-TAB": ("Chakra-Tab", "Tabular Foundation", 2026 + 9 / 12),  # 2026-10
+    "CHAKRA-TAB-FULL": ("Chakra-Tab full", "Tabular Foundation", 2026 + 9 / 12),
     # TabPFN-3.5's thinking mode runs only on Prior Labs' API (raman_bench.systems); one fit per outer fold.
-    "TABPFN-V3.5-THINKING": ("TabPFN v3.5 Thinking high (API)", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-15
-    "TABPFN-V3.5-THINKING-MAX": ("TabPFN v3.5 Thinking max (API)", "Tabular Foundation", 2026 + 8 / 12),
-    "TABPFN-V4-THINKING": ("TabPFN v4 Thinking (API)", "Tabular Foundation", 2026 + 11 / 12),
-    "TABPFN-V4": ("TabPFN v4 (API)", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-01; API only, weights in 2027
+    "TABPFN-V3.5-THINKING": ("TabPFN v3.5 Thinking", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-15
+    "TABPFN-V3.5-THINKING-MAX": ("TabPFN v3.5 Thinking max", "Tabular Foundation", 2026 + 8 / 12),
+    "TABPFN-V4-THINKING": ("TabPFN v4 Thinking", "Tabular Foundation", 2026 + 11 / 12),
+    "TABPFN-V4": ("TabPFN v4", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-01; API only, weights in 2027
     "TABFM-PLUS": ("TabFM+", "Tabular Foundation", 2026 + 5 / 12),  # 2026-06-30, TabFM's ensemble interface
     # Time-series classifiers (classification only)
     "ROCKET": ("ROCKET", "TS Classification", 2019 + 9 / 12),  # Dempster et al., 2019-10
@@ -226,7 +227,7 @@ def _marks(model: str) -> list[tuple[str, str]]:
 NEW_MODELS = frozenset({
     "TABDPT-V1.3", "LIGHTPFN", "PRISMBOOST", "TABFM-PLUS", "CHAKRA-TAB", "CHAKRA-TAB-FULL", "HIVECOTEV2",
     "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "TABPFN-V4", "TABPFN-V4-THINKING", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
-    "TABSIL-V1.5",
+    "TABSIL-V1.5", "LIGHTPFN2",
 })
 
 
