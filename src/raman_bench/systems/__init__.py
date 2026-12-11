@@ -95,6 +95,12 @@ def _tabpfn4_cls():
     return TabPFN4SystemModel
 
 
+def _tabpfn4_thinking_cls():
+    from raman_bench.systems._tabpfn4 import TabPFN4ThinkingSystemModel
+
+    return TabPFN4ThinkingSystemModel
+
+
 def _lgbm_prep_fte_cls():
     from raman_bench.systems.lgbm_prep_fte.system import LGBMPrepFTESystemModel
 
@@ -196,6 +202,17 @@ SYSTEMS: dict[str, System] = {
         "TabPFN-V4",
         env=("TABPFN_TOKEN",),
         notes="hosted API; the data of every fold is sent to Prior Labs",
+    ),
+    # TabPFN-4 in thinking mode on the same hosted API: the TabPFN-3.5-Thinking setup (one thinking fit per outer fold,
+    # effort high, paced to the account's thinking limit) with the model pinned to v4_default.
+    "TABPFN-V4-THINKING": System(
+        "TABPFN-V4-THINKING",
+        _tabpfn4_thinking_cls,
+        "TabPFN-V4-Thinking-high",
+        {"effort": "high"},
+        env=("TABPFN_TOKEN",),
+        notes="hosted API; the data of every fold is sent to Prior Labs",
+        unlimited_time=True,  # a thinking fit takes far longer than the protocol's 600 s
     ),
     # Yandex Research's LightGBM + TabPrep system (autogluon/tabarena#746, vendored in raman_bench.systems.lgbm_prep_fte):
     # a PriorTune-selected portfolio of 26 LightGBM configs (8 with TabPrep features), each an 8-fold bag, combined by

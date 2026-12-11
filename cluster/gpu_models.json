@@ -13,6 +13,7 @@
     "KUMO-TABULAR-MEDIUM",
     "KUMO-TABULAR-SMALL",
     "LIGHTPFN",
+    "LIGHTPFN2",
     "LIMIX",
     "LIMIX2",
     "LIMIX2-1016",
@@ -62,6 +63,8 @@
     "LATTICE",
     "LATTICE-TINY",
     "TABOMICS",
+    "EPICL",
+    "FLEXTAB",
     "TABSIL-V1.5",
     "TABSWIFT",
     "XRFM"
