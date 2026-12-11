@@ -77,7 +77,11 @@
         "TABOMICS",
         "GRANDE",
         "TABSIL-V1.5",
+<<<<<<< HEAD
         "FLEXTAB",
+=======
+        "EPICL",
+>>>>>>> origin/main
         "HIVECOTEV2",
         "TABSTAR_V1P1",
         "TABH2O",

@@ -1728,7 +1728,7 @@ CLASSIFICATION_ONLY_MODELS = {
 # for anything else). Nothing in this registry needed a regression-only entry
 # before batch 3 -- predictions.py's classification-only skip already had a home
 # (CLASSIFICATION_ONLY_MODELS); this is the first model needing the reverse.
-REGRESSION_ONLY_MODELS = {"NORI"}
+REGRESSION_ONLY_MODELS = {"NORI", "EPICL"}
 
 # ORIONMSP: a real production CUDA OOM (`pharmaceutical_ingredients`, 3,276
 # features, 2,340 train rows, on a 79.25 GiB GPU: "Tried to allocate 94.47

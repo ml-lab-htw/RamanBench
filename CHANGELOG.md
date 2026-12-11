@@ -54,6 +54,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **EpICL** (`EPICL`, PyPI `epicl>=0.1.0`, BSD-3-Clause, arXiv:2612.04473) as a model, regression only (like `NORI`; a
+  classification task is skipped): a pretrained in-context regressor that keeps NVIDIA's Kumo-Tabular trunk frozen and retrains
+  its last layers, run with the package defaults (large, not latent, 16 estimators, exact conditioning) through the protocol's
+  bagging, scored on its predictive mean. The weights are read from the Hugging Face Hub repo `PotoSacho/epicl` at a fixed
+  commit (the one the tag `v1.0.0` points to). `epicl` is added to the `models` extra.
 - **TabSil 1.5** (`TABSIL-V1.5`, PyPI `tabsil>=0.2.2`, Apache-2.0, released 2026-12-04) as a model: one pretrained network
   for classification and regression, run with its default inference (8 preprocessing members, at most 768 columns per
   member, no tuning) through the protocol's bagging, with no per-model row cap or time-limit override. The weights are read
