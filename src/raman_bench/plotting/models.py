@@ -160,7 +160,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     # TabPFN-3.5's thinking mode runs only on Prior Labs' API (raman_bench.systems); one fit per outer fold.
     "TABPFN-V3.5-THINKING": ("TabPFN v3.5 Thinking high (API)", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-15
     "TABPFN-V3.5-THINKING-MAX": ("TabPFN v3.5 Thinking max (API)", "Tabular Foundation", 2026 + 8 / 12),
-    "TABPFN-V4-THINKING": ("TabPFN v4 Thinking high (API)", "Tabular Foundation", 2026 + 11 / 12),
+    "TABPFN-V4-THINKING": ("TabPFN v4 Thinking (API)", "Tabular Foundation", 2026 + 11 / 12),
     "TABPFN-V4": ("TabPFN v4 (API)", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-01; API only, weights in 2027
     "TABFM-PLUS": ("TabFM+", "Tabular Foundation", 2026 + 5 / 12),  # 2026-06-30, TabFM's ensemble interface
     # Time-series classifiers (classification only)
