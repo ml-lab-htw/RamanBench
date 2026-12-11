@@ -106,6 +106,8 @@ models = [
     "causilo>=1.5.0",
     # TabSil 1.5: the weights are read from the Hugging Face Hub at a fixed commit (models/custom/tabsil15).
     "tabsil>=0.2.2",
+    # EpICL (regression only): the weights are read from the Hugging Face Hub at a fixed commit (models/custom/epicl).
+    "epicl>=0.1.0",
     # AutoGluon imports fastai lazily, so a missing install only fails at the first fit.
     "fastai",
     # Keeps torch and torchvision a matched pair (a stale torchvision broke REALMLP). 0.28 pairs with
