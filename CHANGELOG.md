@@ -14,6 +14,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **FlexTab** (`FLEXTAB`, SAP, Apache-2.0, arXiv:2606.30336; github.com/SAP-samples/flextab) as a model: a flexible encoder-decoder
+  tabular foundation model for in-context learning, classification and regression, run with the package defaults (context of
+  at most 8192 rows, 8-fold bagging for larger tables, at most 499 random columns per bag for wide spectra) through the protocol's
+  bagging. The checkpoint (`SAP/FlexTab`) and the sentence embedder it uses (`all-MiniLM-L6-v2`) are read from Hugging Face at fixed
+  commits. The package needs Python 3.12 and `torch==2.10.0`, so it runs in the FirePFN image with the package installed on top
+  (`requirements-git-flextab.txt`), not in the main image.
 - **GRANDE** (`GRANDE`): gradient-based decision tree ensembles (Marton et al., ICLR 2024), classification and regression,
   TabArena default configuration, GPU tier. Install: `pip install -r requirements-git.txt` (pinned to a commit of
   `s-marton/GRANDE`, MIT).
