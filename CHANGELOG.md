@@ -14,6 +14,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **LightPFN-2** (`LIGHTPFN2`, lightpfn 2.0.1, Apache-2.0; autogluon/tabarena#779, #781) as a model next to LightPFN 1.5.1, which
+  stays as it is: a 27.5M classifier and a 27.7M regressor pretrained on synthetic data, TabArena's wrapper with the default config
+  through the protocol's bagging. `lightpfn==2.0.1` conflicts with the `lightpfn==1.5.1` of the image, so it is installed where
+  LightPFN-2 runs.
 - **FlexTab** (`FLEXTAB`, SAP, Apache-2.0, arXiv:2606.30336; github.com/SAP-samples/flextab) as a model: a flexible encoder-decoder
   tabular foundation model for in-context learning, classification and regression, run with the package defaults (context of
   at most 8192 rows, 8-fold bagging for larger tables, at most 499 random columns per bag for wide spectra) through the protocol's
@@ -26,6 +30,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 - The RamanBench logo (`assets/logo/`: spectrum on a bench line, horizontal and stacked lockups in light and dark, a
   one-colour lockup, the symbol, favicons, and a 1280x640 social preview image), shown at the top of the README and the
   docs index.
+
+### Changed
+
+- The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it. The default thinking effort (high) has no suffix either: "TabPFN v3.5 Thinking" and "TabPFN v3.5 Thinking max".
+- `TABPFN-V3.5-THINKING-MAX` is out of the leaderboard scope: only the default effort (high) of the thinking system is listed. The system and its results stay.
 
 ## [1.7.0] — 2026-12-05
 

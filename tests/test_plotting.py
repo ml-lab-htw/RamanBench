@@ -291,7 +291,7 @@ def test_new_models():
 
 
 def test_closed_api_models_are_marked_once_per_note():
-    assert model_info.display_name("CHAKRA-TAB") == "Chakra-Tab (API)" + model_info.CLOSED_API_MARK
+    assert model_info.display_name("CHAKRA-TAB") == "Chakra-Tab" + model_info.CLOSED_API_MARK
     notes = model_info.figure_notes(" ".join(model_info.display_name(m) for m in ("CHAKRA-TAB", "CHAKRA-TAB-FULL", "RF")))
     assert notes == [f"{model_info.CLOSED_API_MARK} API"]  # one short note, however many models carry the mark
 
@@ -374,14 +374,14 @@ def test_highlight_colours_only_the_listed_models(tmp_path, monkeypatch):
 @pytest.mark.parametrize("key, effort", [("TABPFN-V3.5-THINKING", "high"), ("TABPFN-V3.5-THINKING-MAX", "max")])
 def test_thinking_system_is_a_named_new_tabular_foundation_model(key, effort):
     assert model_info.is_new(key)
-    name = f"TabPFN v3.5 Thinking {effort} (API)"
+    name = "TabPFN v3.5 Thinking" + ("" if effort == "high" else f" {effort}")  # the default effort has no suffix
     assert model_info.display_name(key) == name + model_info.CLOSED_API_MARK
     assert model_info.display_name(key, mark=False) == name
 
 
 def test_tabpfn4_api_system_is_a_named_new_model_flagged_as_closed_api():
     assert model_info.is_new("TABPFN-V4") and model_info.is_closed_api("TABPFN-V4")
-    assert model_info.display_name("TABPFN-V4") == "TabPFN v4 (API)" + model_info.CLOSED_API_MARK
+    assert model_info.display_name("TABPFN-V4") == "TabPFN v4" + model_info.CLOSED_API_MARK
     assert model_info.provider("TABPFN-V4") == "Prior Labs"
 
 
