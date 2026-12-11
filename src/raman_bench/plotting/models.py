@@ -139,6 +139,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     "CAUSILO": ("Causilo", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-13 (PyPI 1.0.0)
     "CAUSILO-1.5": ("Causilo 1.5", "Tabular Foundation", 2026 + 10 / 12),  # 2026-11-25 (PyPI 1.5.0)
     "CAUSILO-1.5-LIGHT": ("Causilo 1.5 (Light)", "Tabular Foundation", 2026 + 10 / 12),
+    "FLEXTAB": ("FlexTab", "Tabular Foundation", 2026 + 5 / 12),  # arXiv 2606.30336 (NeurIPS 2026), SAP; checkpoint v1.0.0
     "EPICL": ("EpICL", "Tabular Foundation", 2026 + 11 / 12),  # arXiv 2612.04473, 2026-12 (PyPI 0.1.0, Hub tag v1.0.0); regression only
     "TABSIL-V1.5": ("TabSil 1.5", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-04 (PyPI 0.2.2, Hub tag v1.5)
     "TABDPT-V1.3": ("TabDPT-1.3", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-08
