@@ -151,6 +151,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     "KUMO-TABULAR-MEDIUM": ("Kumo-Tabular (M)", "Tabular Foundation", 2026 + 8 / 12),
     "KUMO-TABULAR-SMALL": ("Kumo-Tabular (S)", "Tabular Foundation", 2026 + 8 / 12),
     "LIGHTPFN": ("LightPFN", "Tabular Foundation", 2026 + 9 / 12),  # 2026-10-05
+    "LIGHTPFN2": ("LightPFN-2", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-08 (lightpfn 2.0.1)
     "PRISMBOOST": ("PrismBoost", "Gradient Boosting", 2026 + 8 / 12),  # 2026-09
     "LGBM-PREP-FTE25": ("LightGBM-Prep-FTE25", "Gradient Boosting", 2026 + 10 / 12),  # 2026-11-23, Yandex Research
     # Hosted API (raman_bench.systems, scripts/run_system.py): pretrained tabular foundation
@@ -224,7 +225,7 @@ def _marks(model: str) -> list[tuple[str, str]]:
 NEW_MODELS = frozenset({
     "TABDPT-V1.3", "LIGHTPFN", "PRISMBOOST", "TABFM-PLUS", "CHAKRA-TAB", "CHAKRA-TAB-FULL", "HIVECOTEV2",
     "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "TABPFN-V4", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
-    "TABSIL-V1.5",
+    "TABSIL-V1.5", "LIGHTPFN2",
 })
 
 
