@@ -23,7 +23,7 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
-- The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it.
+- The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it. The default thinking effort (high) has no suffix either: "TabPFN v3.5 Thinking" and "TabPFN v3.5 Thinking max".
 
 ## [1.7.0] — 2026-12-05
 

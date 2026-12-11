@@ -374,7 +374,7 @@ def test_highlight_colours_only_the_listed_models(tmp_path, monkeypatch):
 @pytest.mark.parametrize("key, effort", [("TABPFN-V3.5-THINKING", "high"), ("TABPFN-V3.5-THINKING-MAX", "max")])
 def test_thinking_system_is_a_named_new_tabular_foundation_model(key, effort):
     assert model_info.is_new(key)
-    name = f"TabPFN v3.5 Thinking {effort}"
+    name = "TabPFN v3.5 Thinking" + ("" if effort == "high" else f" {effort}")  # the default effort has no suffix
     assert model_info.display_name(key) == name + model_info.CLOSED_API_MARK
     assert model_info.display_name(key, mark=False) == name
 
