@@ -31,3 +31,18 @@ class TabPFN4SystemModel(TabPFN35ThinkingSystemModel):
 
     def _estimator_kwargs(self, random_state: int | None) -> dict:
         return {"model_path": MODEL_PATH, "random_state": 0 if random_state is None else int(random_state)}
+
+
+class TabPFN4ThinkingSystemModel(TabPFN35ThinkingSystemModel):
+    """TabPFN-4 in thinking mode: the thinking system with the model pinned to ``v4_default``.
+
+    Same setup as ``TabPFN35ThinkingSystemModel`` (one thinking fit per outer fold, paced to the account's thinking
+    limit, the API's own timeout cap for the effort, ``effort`` ``"high"`` by default), with the thinking limits read
+    for TabPFN-4 and not for the server's default thinking model.
+    """
+
+    api_name: ClassVar[str] = "TabPFN-4-Thinking"
+    api_version: ClassVar[str | None] = "v4"
+
+    def _estimator_kwargs(self, random_state: int | None) -> dict:
+        return {**super()._estimator_kwargs(random_state), "model_path": MODEL_PATH}

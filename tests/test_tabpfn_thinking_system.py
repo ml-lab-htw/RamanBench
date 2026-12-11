@@ -85,7 +85,10 @@ def fake_client(monkeypatch, tmp_path_factory):
             return types.SimpleNamespace(
                 max_model_limit=None,
                 thinking_default_model_version="v3.5",
-                thinking_model_limits={"v3.5": types.SimpleNamespace(max_timeout_secs={"high": 7200.0})},
+                thinking_model_limits={
+                    "v3.5": types.SimpleNamespace(max_timeout_secs={"high": 7200.0}),
+                    "v4": types.SimpleNamespace(max_timeout_secs={"high": 3600.0}),
+                },
                 thinking_max_timeout_secs=57600.0,
             )
 
@@ -247,3 +250,21 @@ def test_tabpfn4_without_a_key_names_itself(fake_client, tmp_path, monkeypatch):
 
     with pytest.raises(Exception, match="TabPFN-4 needs its API key"):
         _run(tmp_path, "classification", system_key="tabpfn-v4")
+
+
+@pytest.mark.parametrize("problem_type", ["classification", "regression"])
+def test_tabpfn4_thinking_is_the_thinking_system_with_the_model_pinned(fake_client, tmp_path, problem_type):
+    out = _run(tmp_path, problem_type, system_key="tabpfn-v4-thinking")
+
+    assert len(fake_client.fits) == 1  # one thinking fit per outer fold, no bagging
+    (init,) = fake_client.inits
+    assert init["model_path"] == "v4_default"  # pinned, not the client's default
+    assert init["thinking_effort"] == "high"
+    assert init["thinking_timeout_s"] == 3600.0  # the cap the server lists for v4, not the default model's 7200
+    assert out["framework"] == "TabPFN-V4-Thinking-high" and out["method_metadata"]["effort"] == "high"
+
+
+def test_tabpfn4_thinking_without_a_key_names_itself(fake_client, tmp_path, monkeypatch):
+    monkeypatch.delenv("TABPFN_TOKEN", raising=False)
+    with pytest.raises(RuntimeError, match="TabPFN-4-Thinking"):
+        _run(tmp_path, "classification", system_key="tabpfn-v4-thinking")

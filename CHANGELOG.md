@@ -58,6 +58,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
   member, no tuning) through the protocol's bagging, with no per-model row cap or time-limit override. The weights are read
   from the Hugging Face Hub repo `aiden-jeon/tabsil-1-5` at a fixed commit (the one the tag `v1.5` points to). `tabsil`
   is added to the `models` extra.
+- **TabPFN-4 Thinking** (`TABPFN-V4-THINKING`, Prior Labs) on the hosted API, the `TABPFN-V3.5-THINKING` setup with the model pinned
+  to `v4_default`: one thinking fit per outer fold at effort `high`, not through AutoGluon's bagging, paced to the account's
+  thinking limit, with the API's own timeout cap for TabPFN-4 (`TabPFN35ThinkingSystemModel` takes an `api_version` for it).
+  Results in `TabPFN-V4-Thinking-high`. The data of every fold is sent to Prior Labs.
 - **TabPFN-4** (`TABPFN-V4`, Prior Labs) as a system on Prior Labs' hosted API (`tabpfn-client >= 0.11.0`, key in `TABPFN_TOKEN`).
   One plain fit per outer fold, not through AutoGluon's bagging (the API ensembles 4 estimators itself), with the model
   pinned to `v4_default` so a later change of the API's default cannot change results. No group column and no sample weights

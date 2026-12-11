@@ -92,14 +92,15 @@ def _model_limit():
     return None if settings is None else settings.max_model_limit
 
 
-def _timeout_cap(effort: str) -> float | None:
-    """The longest ``thinking_timeout_s`` the API takes at ``effort`` (``None`` when the server does not say)."""
+def _timeout_cap(effort: str, version: str | None = None) -> float | None:
+    """The longest ``thinking_timeout_s`` the API takes at ``effort`` for the model ``version`` (``"v4"``; the server's
+    default thinking model when ``None``). ``None`` when the server does not say."""
     from tabpfn_client.client import ServiceClient
 
     settings = ServiceClient.get_settings()
     if settings is None:
         return None
-    limits = (settings.thinking_model_limits or {}).get(settings.thinking_default_model_version)
+    limits = (settings.thinking_model_limits or {}).get(version or settings.thinking_default_model_version)
     cap = None if limits is None or limits.max_timeout_secs is None else limits.max_timeout_secs.get(effort)
     return settings.thinking_max_timeout_secs if cap is None else cap
 
@@ -172,11 +173,13 @@ class TabPFN35ThinkingSystemModel(ExternalSystemModel):
         self._call("fit", len(X), lambda: self._estimator.fit(X, y), paced=self.paced)
         return self
 
+    api_version: ClassVar[str | None] = None  # the model version whose thinking limits apply (``None``: the default)
+
     def _estimator_kwargs(self, random_state: int | None) -> dict:
         """The client estimator's arguments. The protocol's 600 s budget is not sent: a thinking fit at effort high
         takes 20+ minutes, and the API stops a fit at ``thinking_timeout_s``. The API's own maximum for the effort is
         used (``None`` lets the server apply its default when it names none)."""
-        self._timeout_s = _timeout_cap(self.effort)
+        self._timeout_s = _timeout_cap(self.effort, self.api_version)
         return {
             "thinking_effort": self.effort,
             "thinking_timeout_s": self._timeout_s,
