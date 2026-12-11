@@ -50,7 +50,7 @@ sap_rpt_oss @ git+https://github.com/SAP-samples/sap-rpt-1-oss.git@a323a0aff976f
 exaonetabular @ git+https://github.com/LGAI-Research/EXAONE-Tabular.git@cf55bd2d74aeb9c0b5d5d4f509d05831251a827e
 
 # TabAbax -> Prep_TABABAX
-tababax @ git+https://github.com/tababax-research/TabAbax.git@125d26850015597ed371993f3a00375806c0f32c
+tababax @ git+https://github.com/tababax-research/TabAbax.git@1de24dd94ab40dc7671543c5c1575f7c8b908be0
 
 # Installed separately, with --no-deps, because both cap transformers<5 while synthefy-nori
 # needs transformers>=5 (the Dockerfile does this):
