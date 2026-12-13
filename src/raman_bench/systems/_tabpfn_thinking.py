@@ -92,14 +92,15 @@ def _model_limit():
     return None if settings is None else settings.max_model_limit
 
 
-def _timeout_cap(effort: str) -> float | None:
-    """The longest ``thinking_timeout_s`` the API takes at ``effort`` (``None`` when the server does not say)."""
+def _timeout_cap(effort: str, version: str | None = None) -> float | None:
+    """The longest ``thinking_timeout_s`` the API takes at ``effort`` for the model ``version`` (``"v4"``; the server's
+    default thinking model when ``None``). ``None`` when the server does not say."""
     from tabpfn_client.client import ServiceClient
 
     settings = ServiceClient.get_settings()
     if settings is None:
         return None
-    limits = (settings.thinking_model_limits or {}).get(settings.thinking_default_model_version)
+    limits = (settings.thinking_model_limits or {}).get(version or settings.thinking_default_model_version)
     cap = None if limits is None or limits.max_timeout_secs is None else limits.max_timeout_secs.get(effort)
     return settings.thinking_max_timeout_secs if cap is None else cap
 
@@ -129,8 +130,10 @@ class TabPFN35ThinkingSystemModel(ExternalSystemModel):
     """
 
     warmup_modules: ClassVar[tuple[str, ...]] = ("tabpfn_client",)
+    api_name: ClassVar[str] = "TabPFN-3.5-Thinking"  # in error messages
+    paced: ClassVar[bool] = True  # thinking fits are paced through a lock file (``wait_for_fit_slot``)
 
-    def __init__(self, *, effort: str = "high", **kwargs):
+    def __init__(self, *, effort: str | None = "high", **kwargs):
         super().__init__(**kwargs)
         self.effort = effort
         self._estimator = None
@@ -156,7 +159,7 @@ class TabPFN35ThinkingSystemModel(ExternalSystemModel):
     ):
         key = os.environ.get(_KEY_ENV)
         if not key:
-            raise RuntimeError(f"TabPFN-3.5-Thinking needs its API key in the {_KEY_ENV} environment variable.")
+            raise RuntimeError(f"{self.api_name} needs its API key in the {_KEY_ENV} environment variable.")
         from tabpfn_client import TabPFNClassifier, TabPFNRegressor, set_access_token
 
         set_access_token(key)
@@ -165,19 +168,24 @@ class TabPFN35ThinkingSystemModel(ExternalSystemModel):
         estimator_cls = TabPFNRegressor if problem_type == "regression" else TabPFNClassifier
         if problem_type != "regression" and y.dtype == object:
             y = y.infer_objects()
-        # The protocol's 600 s budget is not sent: a thinking fit at effort high takes 20+ minutes, and the API
-        # stops a fit at ``thinking_timeout_s``. The API's own maximum for the effort is used (``None`` lets the
-        # server apply its default when it names none).
-        self._timeout_s = _timeout_cap(self.effort)
-        self._estimator = estimator_cls(
-            thinking_effort=self.effort,
-            thinking_timeout_s=self._timeout_s,
-            thinking_metric=self._metric,
-            random_state=0 if random_state is None else int(random_state),
-        )
+        self._estimator = estimator_cls(**self._estimator_kwargs(random_state))
         self._n_train = len(X)
-        self._call("fit", len(X), lambda: self._estimator.fit(X, y), paced=True)
+        self._call("fit", len(X), lambda: self._estimator.fit(X, y), paced=self.paced)
         return self
+
+    api_version: ClassVar[str | None] = None  # the model version whose thinking limits apply (``None``: the default)
+
+    def _estimator_kwargs(self, random_state: int | None) -> dict:
+        """The client estimator's arguments. The protocol's 600 s budget is not sent: a thinking fit at effort high
+        takes 20+ minutes, and the API stops a fit at ``thinking_timeout_s``. The API's own maximum for the effort is
+        used (``None`` lets the server apply its default when it names none)."""
+        self._timeout_s = _timeout_cap(self.effort, self.api_version)
+        return {
+            "thinking_effort": self.effort,
+            "thinking_timeout_s": self._timeout_s,
+            "thinking_metric": self._metric,
+            "random_state": 0 if random_state is None else int(random_state),
+        }
 
     def _row_blocks(self, X: pd.DataFrame) -> list[pd.DataFrame]:
         """``X`` in consecutive row blocks that each fit one prediction call (one block when it fits already)."""
@@ -218,7 +226,7 @@ class TabPFN35ThinkingSystemModel(ExternalSystemModel):
                     continue
                 self._record(what, rows, attempt, refused, start, failure)
                 raise RuntimeError(
-                    f"TabPFN-3.5-Thinking API {what} failed after {attempt} attempts: {failure}"
+                    f"{self.api_name} API {what} failed after {attempt} attempts: {failure}"
                 ) from exc
             except RuntimeError as exc:
                 wait = rate_limit_wait(exc)
