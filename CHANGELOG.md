@@ -14,6 +14,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **Hyperbox** (`HYPERBOX`, PyPI `hyperbox-gbdt==0.1.0`, MIT; github.com/wakamex/hyperbox, autogluon/tabarena#795) as a model: Rust
+  gradient-boosted trees that build an ensemble of presets with their own 8-fold internal cross-validation, classification and
+  regression, on CPU. Run with the package default (preset `standard`, the `Hyperbox_c1_default` config of the TabArena pull
+  request), through the protocol's bagging. The internal cross-validation gets no group labels. `hyperbox-gbdt` is added to the
+  `models` extra.
 - **LightPFN-2** (`LIGHTPFN2`, lightpfn 2.0.1, Apache-2.0; autogluon/tabarena#779, #781) as a model next to LightPFN 1.5.1, which
   stays as it is: a 27.5M classifier and a 27.7M regressor pretrained on synthetic data, TabArena's wrapper with the default config
   through the protocol's bagging. `lightpfn==2.0.1` conflicts with the `lightpfn==1.5.1` of the image, so it is installed where
