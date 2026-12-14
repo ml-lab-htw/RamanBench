@@ -61,6 +61,8 @@ interactive filtering by model category, task type and dataset domain.
   [Models and systems](#models-and-systems)).
 - HIVE-COTE 2 gets 21,600 s per fit instead of 600 s, because aeon turns the budget into its own
   time contract; it has no result on `mlrod`, which is imputed.
+- Hyperbox gets 10,800 s per fit instead of 600 s: its 8-fold internal cross-validation does not finish in 600 s on
+  tables with thousands of columns (one fit of `cancer_cell_cooh` takes about 520 s on the `fast` preset alone).
 - A task a model has no result for is imputed with Random Forest's result and counted in
   `imputed_pct`; a model more than 50% imputed is not ranked.
 
