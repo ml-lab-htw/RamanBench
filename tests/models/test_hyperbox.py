@@ -14,7 +14,7 @@ import pytest
 
 pytest.importorskip("autogluon")  # the model registry imports the wrapped models
 
-from raman_bench.models.custom.hyperbox.model import HyperboxModel, Prep_HYPERBOX  # noqa: E402
+from raman_bench.models.custom.hyperbox.model import HyperboxModel, Prep_HYPERBOX, cpu_limit  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -65,3 +65,14 @@ def test_the_seed_changes_the_fit_only_through_random_state():
     a = HyperboxModel(mode="fast", n_jobs=1, random_state=1).fit(X, y).predict(X)
     b = HyperboxModel(mode="fast", n_jobs=1, random_state=1).fit(X, y).predict(X)
     assert np.allclose(a, b)
+
+
+def test_cpu_limit_reads_the_cgroup_quota(tmp_path):
+    f = tmp_path / "cpu.max"
+    f.write_text("1600000 100000\n")
+    assert cpu_limit(f) == 16
+    f.write_text("150000 100000\n")
+    assert cpu_limit(f) == 1  # at least one CPU
+    f.write_text("max 100000\n")
+    assert cpu_limit(f) is None  # no quota
+    assert cpu_limit(tmp_path / "missing") is None  # no cgroup v2 (a laptop)

@@ -5,18 +5,35 @@ Hyperbox builds an ensemble of GBDTs across several presets and fits it with its
 (``n_folds``, 8 by default). ``mode`` picks the preset (``fast`` < ``standard`` < ``best``); the benchmark runs the
 package default, ``standard`` (the ``Hyperbox_c1_default`` config of the TabArena pull request autogluon/tabarena#795).
 Binary tasks use the ``roc_auc`` metric of the package default and multiclass tasks ``log_loss``, the metrics the
-TabArena protocol scores them with. ``n_jobs`` is the fold's CPU count, set by the bridge; ``random_state`` is the bagged
+TabArena protocol scores them with. ``n_jobs`` is the fold's CPU count, set by the bridge and capped at the container's CPU limit (``cpu_limit``); ``random_state`` is the bagged
 child's seed. The internal cross-validation is plain k-fold: the estimator gets no group labels, so replicate spectra of
 one sample can fall into both sides of it.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 from sklearn.base import BaseEstimator
 
 from raman_bench.preprocessing.bridge_bases import SklearnAutoGluonBridge, _NoAugBase
 from raman_bench.seeding import model_seed
+
+
+CGROUP_CPU_MAX = Path("/sys/fs/cgroup/cpu.max")
+
+
+def cpu_limit(path: Path = CGROUP_CPU_MAX) -> int | None:
+    """The CPUs the container may use (its cgroup v2 quota), or None without a quota.
+
+    The benchmark gives every fit ``num_cpus = os.cpu_count()``, the node's 128 cores, while a pod is limited to 16. Hyperbox sizes its
+    thread pool from ``n_jobs``, and 128 threads on 16 CPUs made it miss the time limit on the wide tables.
+    """
+    if not path.exists():
+        return None
+    quota, period = path.read_text().split()
+    return None if quota == "max" else max(1, int(quota) // int(period))
 
 
 class HyperboxModel(BaseEstimator):
@@ -71,7 +88,8 @@ class _HyperboxBridge(SklearnAutoGluonBridge):
         X = self.preprocess(X, y=y)
         params = {k: v for k, v in self._get_model_params().items() if not k.startswith(("ag.", "_"))}
         params.setdefault("random_state", model_seed(self))
-        self._estimator = HyperboxModel(n_jobs=max(int(num_cpus), 1), **params)
+        n_jobs = min(max(int(num_cpus), 1), cpu_limit() or max(int(num_cpus), 1))
+        self._estimator = HyperboxModel(n_jobs=n_jobs, **params)
         self._estimator.fit(X, np.asarray(y.values if hasattr(y, "values") else y))
 
     def _predict_proba(self, X, **kwargs):
