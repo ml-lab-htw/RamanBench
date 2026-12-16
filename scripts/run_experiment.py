@@ -59,7 +59,9 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 DEFAULT_NUM_RANDOM_CONFIGS = 50
-DEFAULT_NUM_BAG_FOLDS = 8
+# Must equal protocol.json's num_bag_folds (tests/test_run_experiment_bag_folds.py): the published sweep ran 3 bag folds, and 8 folds
+# crash on small classes (n_splits larger than the smallest class), so a run without --num-bag-folds would not match the protocol.
+DEFAULT_NUM_BAG_FOLDS = 3
 # Raised from 3600 (2026-09-18): the largest datasets in RamanPreprocessing's k-fold corpus
 # (mlrod ~130k rows, bacteria_identification ~78.5k, wheat_lines ~53k) reliably hit
 # TimeLimitExceeded on even simple CPU models (PLS/PCR/RIDGE/PCALDA/KNN/SVM) at the old 1h
