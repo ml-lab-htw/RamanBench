@@ -33,6 +33,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- `scripts/run_experiment.py` and `run_experiment_batch.py` default to `--num-bag-folds 3`, the value in `protocol.json` (it was 8). A run without the flag
+  now uses the protocol's bagging; 8 folds fail on datasets whose smallest class has fewer than 8 samples (`comfile_stroke`,
+  `serum_alzheimer_disease`, `cspp_serum_metabolites`) and score differently from the published sweep. Pass `--num-bag-folds 8` for the old setting.
+  Results already cached with another value are not refit (the cache key does not encode it).
 - The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it. The default thinking effort (high) has no suffix either: "TabPFN v3.5 Thinking" and "TabPFN v3.5 Thinking max".
 - `TABPFN-V3.5-THINKING-MAX` is out of the leaderboard scope: only the default effort (high) of the thinking system is listed. The system and its results stay.
 
