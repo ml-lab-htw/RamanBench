@@ -2,7 +2,8 @@
 
 Output layout under *out_dir*::
 
-    leaderboards/leaderboard_{all,classification,regression}.csv
+    leaderboards/leaderboard_{all,classification,regression}.csv            # models and systems together
+    leaderboards/leaderboard_{models,systems}_{all,classification,regression}.csv  # each pool ranked on its own
     leaderboards/datasets.csv  # one row per benchmarked dataset (Figures 1 and 3)
     static/<figure>.{png,pdf}
     interactive/<figure>.html
@@ -26,6 +27,7 @@ from raman_bench.plotting.results import (
     load_results,
     pareto_selection,
     score_all,
+    score_pools,
     select_focus,
     split_references,
 )
@@ -125,6 +127,7 @@ def generate_from_results(
     max_imputed_pct: float = 50.0,
     bootstrap_rounds: int = 200,
     scores=None,
+    pool_scoring: bool = True,
 ) -> dict[str, list[Path]]:
     """:func:`generate_all` for results already in tidy form (:func:`load_results`).
 
@@ -139,6 +142,21 @@ def generate_from_results(
             max_imputed_pct=max_imputed_pct,
             bootstrap_rounds=bootstrap_rounds,
         )
+    # Models and systems are ranked apart (a system does its own validation and ensembling, see models.is_system):
+    # one leaderboard per pool, and every figure draws the models pool, so Elo and rank compare like with like.
+    all_scores = scores
+    pools = (
+        score_pools(
+            results,
+            both=all_scores,
+            reference_model=reference_model,
+            max_imputed_pct=max_imputed_pct,
+            bootstrap_rounds=bootstrap_rounds,
+        )
+        if pool_scoring
+        else {}
+    )
+    scores = pools.get("models", all_scores)
     strict = bool(highlight)
     if strict:
         wanted = {m.upper() for m in highlight}
@@ -151,7 +169,10 @@ def generate_from_results(
     written: dict[str, list[Path]] = {}
 
     lb_dir = out_dir / "leaderboards"
-    written["leaderboards"] = write_leaderboards(scores, lb_dir)
+    written["leaderboards"] = write_leaderboards(all_scores, lb_dir)
+    for pool, pool_scores in pools.items():
+        if pool != "both":
+            written["leaderboards"] += write_leaderboards(pool_scores, lb_dir, prefix=f"{pool}_")
 
     static.apply_style()
     st = out_dir / "static"
@@ -241,16 +262,20 @@ def generate_from_results(
     return written
 
 
-def write_leaderboards(scores, lb_dir: str | Path) -> list[Path]:
-    """Write ``leaderboard_{all,classification,regression}.csv`` (one row per model) to *lb_dir*."""
+def write_leaderboards(scores, lb_dir: str | Path, prefix: str = "") -> list[Path]:
+    """Write ``leaderboard_<prefix>{all,classification,regression}.csv`` (one row per model) to *lb_dir*.
+
+    *prefix* is ``"models_"`` / ``"systems_"`` for the leaderboards of one pool (:data:`results.POOLS`).
+    """
     lb_dir = Path(lb_dir)
     lb_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for g, s in scores.items():
-        path = lb_dir / f"leaderboard_{g}.csv"
+        path = lb_dir / f"leaderboard_{prefix}{g}.csv"
         cols = [c for c in LEADERBOARD_COLUMNS if c in s.leaderboard.columns]
         board = s.leaderboard[cols].copy()
         board["provider"] = [model_info.provider(m) for m in board.index]  # for the "best per provider" filter
+        board["is_system"] = [model_info.is_system(m) for m in board.index]
         board.rename_axis("model").to_csv(path, float_format="%.6g")
         paths.append(path)
     return paths

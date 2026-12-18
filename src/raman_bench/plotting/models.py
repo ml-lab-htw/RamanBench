@@ -278,6 +278,17 @@ def display_name(model: str, mark: bool = True) -> str:
     return name + "".join(m for m, _ in _marks(model)) if mark else name
 
 
+def is_system(model: str) -> bool:
+    """Whether *model* is a self-contained system (:data:`raman_bench.systems.SYSTEMS`).
+
+    A system does its own validation, ensembling and model selection and is fit once per outer fold, so it is not
+    comparable with a model that goes through the protocol's bagging; the leaderboard ranks the two apart.
+    """
+    from raman_bench.systems import SYSTEMS
+
+    return model.upper() in SYSTEMS
+
+
 def category(model: str) -> str:
     """Category of *model* (``"Other"`` when unknown, ``"Reference"`` for reference systems)."""
     if model.upper() in REFERENCE_MODELS:
