@@ -109,6 +109,8 @@ models = [
     "tabsil>=0.2.2",
     # EpICL (regression only): the weights are read from the Hugging Face Hub at a fixed commit (models/custom/epicl).
     "epicl>=0.1.0",
+    # Hyperbox: Rust GBDT auto-ensemble (models/custom/hyperbox). CPU only; the wheel needs numpy>=1.24.
+    "hyperbox-gbdt==0.1.0",
     # AutoGluon imports fastai lazily, so a missing install only fails at the first fit.
     "fastai",
     # Keeps torch and torchvision a matched pair (a stale torchvision broke REALMLP). 0.28 pairs with
