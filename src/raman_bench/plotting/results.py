@@ -352,6 +352,49 @@ def _add_subset_models(lb, filled, winrate_matrix, single, subsets, evaluator, r
     return lb, evaluator.compute_winrate_matrix(evaluator.compute_results_per_task(data)), filled
 
 
+#: The pools the leaderboard ranks apart: models (the protocol's bagging), systems (their own validation and
+#: ensembling), and both together.
+POOLS = ("models", "systems", "both")
+
+
+def pool_results(results: pd.DataFrame, pool: str, reference_model: str = "RF") -> pd.DataFrame:
+    """The rows of *results* that belong to *pool*.
+
+    ``"models"`` drops the systems, ``"systems"`` keeps only them. The reference models stay in every pool:
+    the Random Forest that sets Elo = 1000 and the AutoGluon references that are shown, not ranked.
+    """
+    from raman_bench.plotting import models as model_info
+
+    if pool == "both":
+        return results
+    if pool not in POOLS:
+        raise ValueError(f"unknown pool {pool!r}; expected one of {POOLS}")
+    keep_always = {reference_model.upper(), *model_info.REFERENCE_MODELS}
+    is_system = results["model"].map(model_info.is_system)
+    always = results["model"].str.upper().isin(keep_always)
+    return results[always | (is_system if pool == "systems" else ~is_system)]
+
+
+def score_pools(
+    results: pd.DataFrame, both: dict[str, GroupScores] | None = None, **kwargs
+) -> dict[str, dict[str, GroupScores]]:
+    """:func:`score_all` for each pool of :data:`POOLS` present in *results*, so Elo and rank compare like with like.
+
+    Pass *both* (:func:`score_all` of *results*) to skip scoring the whole benchmark again.
+    """
+    from raman_bench.plotting import models as model_info
+
+    reference = kwargs.get("reference_model", "RF")
+    has_systems = results["model"].map(model_info.is_system).any()
+    if not has_systems and both is not None:  # nothing to split: the models pool is the whole benchmark
+        return {"models": both, "both": both}
+    pools = POOLS if has_systems else ("models", "both")
+    return {
+        pool: both if pool == "both" and both is not None else score_all(pool_results(results, pool, reference), **kwargs)
+        for pool in pools
+    }
+
+
 def score_all(results: pd.DataFrame, **kwargs) -> dict[str, GroupScores]:
     """:func:`score_group` for every task group present in *results*.
 
