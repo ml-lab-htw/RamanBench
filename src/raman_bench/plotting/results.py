@@ -375,14 +375,24 @@ def pool_results(results: pd.DataFrame, pool: str, reference_model: str = "RF") 
     return results[always | (is_system if pool == "systems" else ~is_system)]
 
 
-def score_pools(results: pd.DataFrame, **kwargs) -> dict[str, dict[str, GroupScores]]:
-    """:func:`score_all` for each pool of :data:`POOLS` present in *results*, so Elo and rank compare like with like."""
+def score_pools(
+    results: pd.DataFrame, both: dict[str, GroupScores] | None = None, **kwargs
+) -> dict[str, dict[str, GroupScores]]:
+    """:func:`score_all` for each pool of :data:`POOLS` present in *results*, so Elo and rank compare like with like.
+
+    Pass *both* (:func:`score_all` of *results*) to skip scoring the whole benchmark again.
+    """
     from raman_bench.plotting import models as model_info
 
     reference = kwargs.get("reference_model", "RF")
     has_systems = results["model"].map(model_info.is_system).any()
+    if not has_systems and both is not None:  # nothing to split: the models pool is the whole benchmark
+        return {"models": both, "both": both}
     pools = POOLS if has_systems else ("models", "both")
-    return {pool: score_all(pool_results(results, pool, reference), **kwargs) for pool in pools}
+    return {
+        pool: both if pool == "both" and both is not None else score_all(pool_results(results, pool, reference), **kwargs)
+        for pool in pools
+    }
 
 
 def score_all(results: pd.DataFrame, **kwargs) -> dict[str, GroupScores]:

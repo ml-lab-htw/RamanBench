@@ -142,6 +142,21 @@ def generate_from_results(
             max_imputed_pct=max_imputed_pct,
             bootstrap_rounds=bootstrap_rounds,
         )
+    # Models and systems are ranked apart (a system does its own validation and ensembling, see models.is_system):
+    # one leaderboard per pool, and every figure draws the models pool, so Elo and rank compare like with like.
+    all_scores = scores
+    pools = (
+        score_pools(
+            results,
+            both=all_scores,
+            reference_model=reference_model,
+            max_imputed_pct=max_imputed_pct,
+            bootstrap_rounds=bootstrap_rounds,
+        )
+        if pool_scoring
+        else {}
+    )
+    scores = pools.get("models", all_scores)
     strict = bool(highlight)
     if strict:
         wanted = {m.upper() for m in highlight}
@@ -154,28 +169,10 @@ def generate_from_results(
     written: dict[str, list[Path]] = {}
 
     lb_dir = out_dir / "leaderboards"
-    written["leaderboards"] = write_leaderboards(scores, lb_dir)
-    # Models and systems are ranked apart (a system does its own validation and ensembling, see models.is_system):
-    # one leaderboard per pool, and the release-date figure draws the models pool only.
-    pools = (
-        score_pools(
-            results, reference_model=reference_model, max_imputed_pct=max_imputed_pct, bootstrap_rounds=bootstrap_rounds
-        )
-        if pool_scoring
-        else {}
-    )
+    written["leaderboards"] = write_leaderboards(all_scores, lb_dir)
     for pool, pool_scores in pools.items():
         if pool != "both":
             written["leaderboards"] += write_leaderboards(pool_scores, lb_dir, prefix=f"{pool}_")
-    release_scores = pools.get("models", scores)
-    release_focus = (
-        focus
-        if release_scores is scores
-        else {
-            g: ({m for m in s.leaderboard.index if m.upper() in {h.upper() for h in highlight}} if strict else select_focus(s.leaderboard, focus_top_k))
-            for g, s in release_scores.items()
-        }
-    )
 
     static.apply_style()
     st = out_dir / "static"
@@ -205,7 +202,7 @@ def generate_from_results(
         scores, new_focus, st, formats, "elo", "elo_vs_time_new", strict=strict
     )
     written["elo_vs_release_date"] = static.plot_elo_vs_release_date(
-        release_scores["all"], release_focus["all"], st, formats, "elo_vs_release_date", strict=strict
+        scores["all"], focus["all"], st, formats, "elo_vs_release_date", strict=strict
     )
     if strict:  # the two-model spotlight figures need an explicit choice of models
         present = {m.upper() for m in scores["all"].leaderboard.index}
@@ -244,7 +241,7 @@ def generate_from_results(
                 scores, everyone, None, [g for g in ("all", "classification", "regression") if g in scores]),
             "improvability_vs_time": interactive.tradeoff(scores, focus, focus_top_k, "improvability", strict),
             "elo_vs_time": interactive.tradeoff(scores, focus, focus_top_k, "elo", strict),
-            "elo_vs_release_date": interactive.elo_vs_release_date(release_scores, release_focus, focus_top_k, strict),
+            "elo_vs_release_date": interactive.elo_vs_release_date(scores, focus, focus_top_k, strict),
             "pairwise_win_rates": interactive.winrate_matrix(
                 scores, pareto_models, captions["pairwise_win_rates"]
             ),
