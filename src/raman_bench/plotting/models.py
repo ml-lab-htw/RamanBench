@@ -134,6 +134,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     "NORI": ("Nori", "Tabular Foundation", 2026 + 5 / 12),  # 2026-06-12
     "TABFM": ("TabFM", "Tabular Foundation", 2026 + 5 / 12),  # 2026-06-30
     "TA-EXAONE-TABULAR": ("EXAONE-Tabular", "Tabular Foundation", 2026 + 6 / 12),  # 2026-07-31
+    "TA-EXAONE-TABULAR-1.5": ("EXAONE-Tabular 1.5", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-17 (autogluon/tabarena#798)
     "TABLDM": ("Xiaomi-TabLDM", "Tabular Foundation", 2026 + 7 / 12),
     "TA-MITRA-V2": ("Mitra-v2", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-03
     "CAUSILO": ("Causilo", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-13 (PyPI 1.0.0)
@@ -230,7 +231,7 @@ def _marks(model: str) -> list[tuple[str, str]]:
 NEW_MODELS = frozenset({
     "TABDPT-V1.3", "LIGHTPFN", "PRISMBOOST", "TABFM-PLUS", "CHAKRA-TAB", "CHAKRA-TAB-FULL", "HIVECOTEV2",
     "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "TABPFN-V4", "TABPFN-V4-THINKING", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
-    "TABSIL-V1.5", "LIGHTPFN2", "EPICL", "FLEXTAB", "HYPERBOX",
+    "TABSIL-V1.5", "LIGHTPFN2", "EPICL", "FLEXTAB", "HYPERBOX", "TA-EXAONE-TABULAR-1.5",
 })
 
 
@@ -332,7 +333,7 @@ ORGANIZATION = {
     "TABPFN-V3": "Prior Labs", "TABPFN-V3.5": "Prior Labs", "TABPFN-V3.5-FAST": "Prior Labs",
     "TABPFN-V3.5-THINKING": "Prior Labs", "TABPFN-V3.5-THINKING-MAX": "Prior Labs", "TABPFN-V4": "Prior Labs", "TABPFN-V4-THINKING": "Prior Labs",
     "REALTABPFN-V2": "Prior Labs", "REALTABPFN-V2.5": "Prior Labs", "REALTABPFN-V2.6": "Prior Labs",
-    "TA-EXAONE-TABULAR": "LG AI Research", "TABABAX": "TabAbax",
+    "TA-EXAONE-TABULAR": "LG AI Research", "TA-EXAONE-TABULAR-1.5": "LG AI Research", "TABABAX": "TabAbax",
     "CAUSILO": "Nums AI", "CAUSILO-1.5": "Nums AI", "CAUSILO-1.5-LIGHT": "Nums AI",
     "SAP_RPT_OSS": "SAP", "TABICLV2": "Inria",
     "MITRA": "Amazon", "TA-MITRA-V2": "Amazon", "NN_TORCH": "Amazon",

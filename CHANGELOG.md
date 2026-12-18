@@ -20,6 +20,12 @@ The full rules are in [RELEASING.md](RELEASING.md).
   request), through the protocol's bagging, with a 10800 s limit per fit instead of 600 s (`model_time_limit_overrides`): its internal
   cross-validation does not finish in 600 s on tables with thousands of columns. The internal cross-validation gets no group labels.
   `hyperbox-gbdt` is added to the `models` extra.
+- **EXAONE Tabular 1.5** (`TA-EXAONE-TABULAR-1.5`, LG AI Research; autogluon/tabarena#798) as a model next to EXAONE Tabular 1.0, which
+  stays as it is: new weights for the same architecture, a fixed ensemble of eight members per fold (up to 32 at refit), CUDA only,
+  TabArena's wrapper with the default config through the protocol's bagging. The "Fast" preset of the same weights is not a separate
+  entry (TabArena's own decision, #805). The inference code is BSD-3-Clause-LG AI Research; the weights are under the EXAONE AI Model
+  License 1.2-NC, non-commercial research and education only. The 1.5 weights need another commit of `exaonetabular` than the 1.0
+  weights, so it is installed where it runs: `pip install -r requirements-git-exaone15.txt`.
 - **LightPFN-2** (`LIGHTPFN2`, lightpfn 2.0.1, Apache-2.0; autogluon/tabarena#779, #781) as a model next to LightPFN 1.5.1, which
   stays as it is: a 27.5M classifier and a 27.7M regressor pretrained on synthetic data, TabArena's wrapper with the default config
   through the protocol's bagging. `lightpfn==2.0.1` conflicts with the `lightpfn==1.5.1` of the image, so it is installed where
@@ -39,6 +45,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- `tabarena` is pinned to `b55bcfd8` (2026-12-18, was `54351caf`) for EXAONE Tabular 1.5, and the AutoGluon floor is
+  `>=1.6.4b20261109,!=1.6.4` (was `1.6.3b20260917`): the 1.5 wrapper uses AutoGluon's shared-weights API, which stable 1.6.4 lacks.
+  TabArena moved `tabarena.benchmark`, `tabarena.end_to_end` and `tabarena.nips2025_utils` into `tabarena.legacy`; the old names still
+  import (with a `DeprecationWarning`), so RamanBench's imports are unchanged. Results of every model already run stay as they are.
 - The leaderboard ranks models and systems apart. A system (`raman_bench.systems.SYSTEMS`: Chakra-Tab, TabFM+, TabLDM+, TabPFN v3.5 Thinking, TabPFN v4 and v4 Thinking, LightGBM-Prep-FTE25) does its own validation and
   ensembling and is fit once per outer fold, so its Elo against models that go through the protocol's bagging is not a fair comparison.
   `scripts/plot_results.py` writes `leaderboard_models_*.csv` and `leaderboard_systems_*.csv` next to `leaderboard_*.csv` (both together): each pool is scored on its
