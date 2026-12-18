@@ -1,0 +1,8 @@
+# EXAONE Tabular 1.5 (Prep_EXAONE_TABULAR_V15), LG AI Research: inference code BSD-3-Clause-LG AI Research, weights
+# EXAONE AI Model License 1.2-NC (non-commercial research and education). The 1.5 weights need a different commit of
+# `exaonetabular` than the 1.0 weights (`exaonetabular` in requirements-git.txt, which stays in the image for
+# EXAONE-Tabular 1.0), so install 1.5 where it runs, on top of the image:
+#     pip install -r requirements-git-exaone15.txt
+# This is the commit tabarena's own `exaone_tabular` extra pins at the tabarena commit of requirements-git.txt.
+# Linux with a CUDA GPU only; the `kernels` extra builds Triton kernels. Bump the commit deliberately.
+exaonetabular[kernels] @ git+https://github.com/LGAI-Research/EXAONE-Tabular.git@4e9b5fba73cf1bd3832cb93a9552b46a3448921a

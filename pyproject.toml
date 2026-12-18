@@ -56,13 +56,14 @@ dependencies = [
 
 [project.optional-dependencies]
 autogluon = [
-    # Prerelease floor that excludes only stable 1.6.3. TabArena's warm-up imports
-    # autogluon.core.models.abstract._shared_weights_registry, which exists in 1.6.3b2026091x but not in
-    # stable 1.6.2 or 1.6.3. `!=1.6.3` (not `<1.6.3`) so the 1.6.3 prereleases still match.
-    "autogluon.common>=1.6.3b20260917,!=1.6.3",
-    "autogluon.core>=1.6.3b20260917,!=1.6.3",
-    "autogluon.features>=1.6.3b20260917,!=1.6.3",
-    "autogluon.tabular>=1.6.3b20260917,!=1.6.3",
+    # Prerelease floor that excludes only stable 1.6.4. The floor is TabArena's (tabarena b55bcfd8): the first nightly
+    # with the shared-weights API (autogluon.core.models.abstract.SharedWeights) that its warm-up and EXAONE Tabular 1.5
+    # use, and the first that writes a model's torch tensors beside model.pkl. Stable 1.6.4 lacks both. `!=1.6.4`
+    # (not `<1.6.4`) so the 1.6.4 prereleases still match.
+    "autogluon.common>=1.6.4b20261109,!=1.6.4",
+    "autogluon.core>=1.6.4b20261109,!=1.6.4",
+    "autogluon.features>=1.6.4b20261109,!=1.6.4",
+    "autogluon.tabular>=1.6.4b20261109,!=1.6.4",
 ]
 benchmark = [
     "bencheval>=0.1.0",
