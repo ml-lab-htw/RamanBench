@@ -39,6 +39,11 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- The leaderboard ranks models and systems apart. A system (`raman_bench.systems.SYSTEMS`: Chakra-Tab, TabFM+, TabLDM+, TabPFN v3.5 Thinking, TabPFN v4 and v4 Thinking, LightGBM-Prep-FTE25) does its own validation and
+  ensembling and is fit once per outer fold, so its Elo against models that go through the protocol's bagging is not a fair comparison.
+  `scripts/plot_results.py` writes `leaderboard_models_*.csv` and `leaderboard_systems_*.csv` next to `leaderboard_*.csv` (both together): each pool is scored on its
+  own, with Random Forest = 1000 and the AutoGluon references kept in every pool, and the rows carry an `is_system` column. The Elo-over-release-date figure
+  draws the models pool only. `raman_bench.plotting.results.pool_results` and `score_pools` do the split.
 - `scripts/run_experiment.py` and `run_experiment_batch.py` default to `--num-bag-folds 3`, the value in `protocol.json` (it was 8). A run without the flag
   now uses the protocol's bagging; 8 folds fail on datasets whose smallest class has fewer than 8 samples (`comfile_stroke`,
   `serum_alzheimer_disease`, `cspp_serum_metabolites`) and score differently from the published sweep. Pass `--num-bag-folds 8` for the old setting.
