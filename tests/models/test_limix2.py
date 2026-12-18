@@ -78,10 +78,12 @@ def test_generator_resolves_and_matches_registry(run_experiment):
 
     # Empty upstream search space (can_hpo=False, manual_configs=[{}]) -- same
     # shape as LIMIX (v1), NORI, SAP_RPT_OSS, ORIONMSP.
+    from tabarena.benchmark.validation_protocol import ValidationProtocol
+
     experiments = gen.generate_all_bag_experiments(
         num_random_configs=0,
         time_limit=60,
-        num_bag_folds=2,
+        validation_protocol=ValidationProtocol(num_bag_folds=2),
         fold_fitting_strategy="sequential_local",
         add_seed="fold-config-wise",
     )
