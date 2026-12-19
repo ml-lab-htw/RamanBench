@@ -23,7 +23,7 @@ import argparse
 import logging
 
 from raman_bench.plotting import generate_all
-from raman_bench.plotting.results import DEFAULT_SCOPE, DEFAULT_TARGET_LIST, VARIANTS
+from raman_bench.plotting.results import DEFAULT_SCOPE, DEFAULT_TARGET_LIST, POOLS, VARIANTS
 
 
 def main() -> None:
@@ -60,6 +60,11 @@ def main() -> None:
         "--exclude-models", nargs="*", default=["DUMMY"],
         help="Model keys left out of every figure (default: DUMMY)",
     )
+    parser.add_argument(
+        "--pools", nargs="+", choices=POOLS, default=list(POOLS),
+        help="Pools to draw the figures for: models (in the output directory itself), systems and both (in subfolders). "
+        "Each pool is scored on its own. Default: all three.",
+    )
     parser.add_argument("--bootstrap-rounds", type=int, default=200, help="Elo bootstrap rounds for the CIs")
     args = parser.parse_args()
 
@@ -81,6 +86,7 @@ def main() -> None:
         bootstrap_rounds=args.bootstrap_rounds,
         exclude_models=tuple(args.exclude_models),
         dataset_figures=not args.no_dataset_figures,
+        figure_pools=tuple(args.pools),
     )
     print(f"Open {written['index'][0]}")
 

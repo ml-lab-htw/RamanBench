@@ -24,13 +24,14 @@ MODELS = {
 }
 
 
-def _hpo_results(tmp_path, n_clf=4, n_reg=5, n_folds=3, missing=()):
+def _hpo_results(tmp_path, n_clf=4, n_reg=5, n_folds=3, missing=(), models=None):
+    models = models or MODELS
     rng = np.random.default_rng(0)
     rows = []
     tasks = [(f"clf{i}__0", "binary") for i in range(n_clf)] + [(f"reg{i}__0", "regression") for i in range(n_reg)]
     for dataset, ptype in tasks:
         for fold in range(n_folds + 3):  # 3 extra folds an older sweep left behind
-            for model, (skill, does_reg) in MODELS.items():
+            for model, (skill, does_reg) in models.items():
                 if ptype == "regression" and not does_reg:
                     continue
                 if (model, dataset) in missing:
@@ -60,7 +61,7 @@ def _hpo_results(tmp_path, n_clf=4, n_reg=5, n_folds=3, missing=()):
     tl = tmp_path / "target_list.json"
     tl.write_text(json.dumps(targets))
     scope = tmp_path / "scope.json"
-    scope.write_text(json.dumps({"models": list(MODELS), "n_splits": n_folds}))
+    scope.write_text(json.dumps({"models": list(models), "n_splits": n_folds}))
     return path, scope, tl
 
 
@@ -438,3 +439,77 @@ def test_provider_groups_the_variants_of_a_model_and_defaults_to_the_model_itsel
                      ("KUMO-TABULAR", "KUMO-TABULAR-MEDIUM", "KUMO-TABULAR-SMALL"), ("HIVECOTEV2", "ROCKET", "HYDRA")):
         assert len({model_info.provider(m) for m in variants}) == 1, variants
     assert model_info.provider("RAMANNET") == "RAMANNET"
+
+SYSTEMS = {"TABPFN-V4": (0.7, True), "CHAKRA-TAB": (0.55, True)}  # in models.SYSTEMS, so they form the systems pool
+
+
+def test_figures_are_drawn_for_each_requested_pool(tmp_path):
+    pytest.importorskip("plotly")
+    from raman_bench.plotting import generate_all
+    from raman_bench.plotting.pipeline import pool_figure_dir
+
+    path, scope, tl = _hpo_results(tmp_path, n_clf=5, n_reg=6, models={**MODELS, **SYSTEMS})
+    out = tmp_path / "figures"
+    written = generate_all(
+        path, out, scope=scope, target_list=tl, bootstrap_rounds=10, focus_top_k=1, dataset_figures=False,
+        figure_pools=("models", "systems", "both"),
+    )
+    assert pool_figure_dir(out, "models") == out and pool_figure_dir(out, "systems") == out / "systems"
+    for pool in ("models", "systems", "both"):
+        base = pool_figure_dir(out, pool)
+        for stem in ("elo_ranking", "elo_vs_time", "pairwise_win_rates", "critical_difference"):
+            assert (base / "interactive" / f"{stem}.html").exists(), (pool, stem)
+            assert (base / "static" / f"{stem}.png").exists(), (pool, stem)
+        assert (base / "index.html").exists()
+    assert {"elo_ranking", "systems/elo_ranking", "both/elo_ranking"} <= set(written)
+
+    def drawn(pool):  # the models a pool's Elo ranking names
+        page = (pool_figure_dir(out, pool) / "interactive" / "elo_ranking.html").read_text(encoding="utf-8")
+        return {m for m in (*MODELS, *SYSTEMS) if model_info.display_name(m, mark=False) in page}
+
+    assert drawn("models") >= {"RF", "TABPFN-V3"} and not drawn("models") & set(SYSTEMS)
+    assert drawn("systems") >= set(SYSTEMS) and "TABPFN-V3" not in drawn("systems")
+    assert drawn("both") >= {"RF", "TABPFN-V3", *SYSTEMS}
+
+
+def test_default_draws_the_models_pool_only(tmp_path):
+    from raman_bench.plotting import generate_all
+
+    path, scope, tl = _hpo_results(tmp_path, n_clf=5, n_reg=6, models={**MODELS, **SYSTEMS})
+    out = tmp_path / "figures"
+    generate_all(
+        path, out, scope=scope, target_list=tl, bootstrap_rounds=10, dataset_figures=False, make_interactive=False
+    )
+    assert (out / "static" / "elo_ranking_combined.png").exists()
+    assert not (out / "systems").exists() and not (out / "both").exists()
+    assert (out / "leaderboards" / "leaderboard_systems_all.csv").exists()  # every pool is still ranked
+
+
+def test_unknown_figure_pool_fails_before_drawing(tmp_path):
+    from raman_bench.plotting import generate_all
+
+    path, scope, tl = _hpo_results(tmp_path)
+    with pytest.raises(ValueError, match="unknown figure pool"):
+        generate_all(path, tmp_path / "figures", scope=scope, target_list=tl, dataset_figures=False,
+                     figure_pools=("everything",))
+    assert not (tmp_path / "figures").exists()
+
+
+def test_a_small_pool_colours_every_model(tmp_path, monkeypatch):
+    from raman_bench.plotting import generate_all, pipeline
+
+    seen = {}
+    real = pipeline.static.plot_tradeoff
+
+    def spy(scores, focus, st, *args, **kwargs):
+        seen[str(st)] = focus["all"]
+        return real(scores, focus, st, *args, **kwargs)
+
+    monkeypatch.setattr(pipeline.static, "plot_tradeoff", spy)
+    path, scope, tl = _hpo_results(tmp_path, n_clf=5, n_reg=6, models={**MODELS, **SYSTEMS})
+    generate_all(
+        path, tmp_path / "figures", scope=scope, target_list=tl, bootstrap_rounds=10, focus_top_k=1,
+        dataset_figures=False, make_interactive=False, figure_pools=("systems",),
+    )
+    (focus,) = {tuple(sorted(f)) for k, f in seen.items() if "systems" in k and "new" not in k}
+    assert set(focus) >= set(SYSTEMS) | {"RF"}  # nothing is greyed out
