@@ -98,9 +98,10 @@ def test_compare_ranks_a_copy_of_rf_like_rf(scored_copy):
 def test_compare_reproduces_the_published_ranking(scored_copy):
     lb = scored_copy["all"].leaderboard.drop(index="MINE")
     # Models that run one task type only are ranked on that subset (their Elo can be higher); the
-    # ranking over all tasks is led by Kumo-Tabular.
+    # ranking over all tasks (models and systems together, as `compare` scores them) is led by the
+    # TabPFN v4 Thinking system.
     on_all = lb[lb["evaluated_on"] == "all"]
-    assert on_all.sort_values("elo", ascending=False).index[0] == "KUMO-TABULAR"
+    assert on_all.sort_values("elo", ascending=False).index[0] == "TABPFN-V4-THINKING"
     assert len(lb) == len(load_protocol()["models"]) - 1  # DUMMY is left out
 
 
