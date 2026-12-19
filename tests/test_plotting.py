@@ -223,6 +223,7 @@ def test_generate_all_writes_static_interactive_and_index(tmp_path):
     top = max(cfgs["elo_ranking"]["models"].values(), key=lambda m: m["elo"]["all"])["name"].split(" (")[0]
     assert cfgs["elo_ranking"]["views"]["all"]["order"][0].startswith(top)  # best on the left
     assert 'data-mode="cat"' in elo and "Best per category" in elo and "model line" not in elo
+    assert "window.rbInit" in elo and "e.data.rbState" in elo  # a host page can drive the figure and hide its bar
     assert cfgs["efficiency_overview"]["cat_axis"] == "y" and cfgs["efficiency_overview"]["by"] == "elo"
     assert cfgs["pairwise_win_rates_all"]["kind"] == "matrix"
     for group, view in cfgs["pairwise_win_rates_all"]["views"].items():  # one matrix and one header per task group
