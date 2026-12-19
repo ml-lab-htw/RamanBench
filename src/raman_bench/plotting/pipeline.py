@@ -5,9 +5,11 @@ Output layout under *out_dir*::
     leaderboards/leaderboard_{all,classification,regression}.csv            # models and systems together
     leaderboards/leaderboard_{models,systems}_{all,classification,regression}.csv  # each pool ranked on its own
     leaderboards/datasets.csv  # one row per benchmarked dataset (Figures 1 and 3)
-    static/<figure>.{png,pdf}
+    static/<figure>.{png,pdf}        # the models pool; Figures 2 and 3 (the datasets) are shared by every pool
     interactive/<figure>.html
-    index.html               # links every figure, static and interactive
+    index.html                       # links every figure, static and interactive
+    systems/{static,interactive,index.html}   # the same figures for the systems pool (``figure_pools``)
+    both/{static,interactive,index.html}      # ... and for models and systems together
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from raman_bench.plotting import interactive, overview, spotlight, static
 from raman_bench.plotting import models as model_info
 from raman_bench.plotting.results import (
     DEFAULT_SCOPE,
+    POOLS,
     DEFAULT_TARGET_LIST,
     MIN_CD_TASKS,
     NEAR_PARETO_TOLERANCE,
@@ -57,6 +60,13 @@ FIGURES = {
     "critical_difference": "Critical difference diagrams",
 }
 
+#: A pool with at most this many ranked models (the systems pool) draws every model in colour: with so few,
+#: "the top models per category" would grey out half of it.
+SMALL_POOL = 12
+
+#: Subfolder of the figure directory per pool; the models pool (the default view) stays in its root.
+POOL_SUBDIR = {"models": "", "systems": "systems", "both": "both"}
+
 LEADERBOARD_COLUMNS = [
     "display_name", "category", "preprocessing", "elo", "elo-", "elo+", "rank", "winrate", "improvability",
     "normalized_score", "median_time_train_s", "median_time_infer_s", "median_infer_per_1k_s",
@@ -82,6 +92,7 @@ def generate_all(
     bootstrap_rounds: int = 200,
     exclude_models: tuple[str, ...] = ("DUMMY",),
     dataset_figures: bool = True,
+    figure_pools: tuple[str, ...] = ("models",),
 ) -> dict[str, list[Path]]:
     """Score *hpo_results* and write leaderboards, static and interactive figures.
 
@@ -91,7 +102,8 @@ def generate_all(
     Pareto-optimal models of the trade-off plots always stay coloured. The first two listed models
     that are in the results also get the spotlight figures (:mod:`raman_bench.plotting.spotlight`). ``dataset_figures`` adds Figures 1-3
     (:mod:`raman_bench.plotting.overview`), which read dataset metadata from raman_data
-    and the RamanBench mirror. Returns ``{figure: [paths]}``.
+    and the RamanBench mirror. ``figure_pools`` names the pools (models / systems / both, see :func:`generate_from_results`)
+    whose figures are drawn. Returns ``{figure: [paths]}``.
     """
     results = load_results(
         hpo_results, variant=variant, scope=scope, target_list=target_list, exclude_models=exclude_models
@@ -109,7 +121,13 @@ def generate_all(
         reference_model=reference_model,
         max_imputed_pct=max_imputed_pct,
         bootstrap_rounds=bootstrap_rounds,
+        figure_pools=figure_pools,
     )
+
+
+def pool_figure_dir(out_dir: str | Path, pool: str) -> Path:
+    """Where the figures of *pool* go: the models pool keeps the root of *out_dir*, the others a subfolder."""
+    return Path(out_dir) / POOL_SUBDIR[pool]
 
 
 def generate_from_results(
@@ -128,11 +146,17 @@ def generate_from_results(
     bootstrap_rounds: int = 200,
     scores=None,
     pool_scoring: bool = True,
+    figure_pools: tuple[str, ...] = ("models",),
 ) -> dict[str, list[Path]]:
     """:func:`generate_all` for results already in tidy form (:func:`load_results`).
 
     Figures 1-3 need dataset metadata and are only drawn when *target_list* is given.
     Pass *scores* (:func:`score_all` of *results*) to skip scoring again.
+
+    Models and systems are scored apart (:func:`score_pools`), and the leaderboards of every pool are written.
+    The figures are drawn for each pool in *figure_pools* (``"models"``, ``"systems"``, ``"both"``): the models pool
+    in the root of *out_dir*, the others in a subfolder (:func:`pool_figure_dir`); a pool with no results is skipped.
+    The keys of the returned dict are the figure names, prefixed with ``<pool>/`` outside the models pool.
     """
     out_dir = Path(out_dir)
     if scores is None:
@@ -143,21 +167,87 @@ def generate_from_results(
             bootstrap_rounds=bootstrap_rounds,
         )
     # Models and systems are ranked apart (a system does its own validation and ensembling, see models.is_system):
-    # one leaderboard per pool, and every figure draws the models pool, so Elo and rank compare like with like.
-    all_scores = scores
+    # one leaderboard per pool, so Elo and rank compare like with like.
     pools = (
         score_pools(
             results,
-            both=all_scores,
+            both=scores,
             reference_model=reference_model,
             max_imputed_pct=max_imputed_pct,
             bootstrap_rounds=bootstrap_rounds,
         )
         if pool_scoring
-        else {}
+        else {"models": scores}
     )
-    scores = pools.get("models", all_scores)
+    unknown = set(figure_pools) - set(POOLS)
+    if unknown:
+        raise ValueError(f"unknown figure pool(s) {sorted(unknown)}; expected some of {POOLS}")
+    written: dict[str, list[Path]] = {}
+
+    lb_dir = out_dir / "leaderboards"
+    written["leaderboards"] = write_leaderboards(scores, lb_dir)
+    for pool, pool_scores in pools.items():
+        if pool != "both":
+            written["leaderboards"] += write_leaderboards(pool_scores, lb_dir, prefix=f"{pool}_")
+
+    datasets = None
+    if target_list is not None:
+        datasets = overview.dataset_overview(scores["all"].results["dataset"].unique(), target_list)
+        datasets.to_csv(lb_dir / "datasets.csv", index=False)
+        written["leaderboards"].append(lb_dir / "datasets.csv")
+        written.update(_draw_dataset_figures(datasets, out_dir, formats, make_interactive, include_plotlyjs))
+
+    for pool in figure_pools:
+        if pool not in pools:
+            logger.info("No %s pool in the results: its figures are skipped", pool)
+            continue
+        drawn = _draw_pool_figures(
+            pools[pool],
+            pool_figure_dir(out_dir, pool),
+            variant=variant,
+            focus_top_k=focus_top_k,
+            highlight=highlight,
+            formats=formats,
+            make_interactive=make_interactive,
+            include_plotlyjs=include_plotlyjs,
+            datasets=datasets,
+        )
+        prefix = "" if pool == "models" else f"{pool}/"
+        written.update({prefix + stem: paths for stem, paths in drawn.items()})
+    logger.info("Wrote %d file(s) under %s", sum(len(v) for v in written.values()), out_dir)
+    return written
+
+
+def _draw_dataset_figures(datasets, out_dir: Path, formats, make_interactive, include_plotlyjs) -> dict[str, list[Path]]:
+    """Figures 2 and 3: they describe the datasets, so they are the same for every pool and are drawn once."""
+    static.apply_style()
+    st = out_dir / "static"
+    written = {
+        "raman_examples": overview.plot_raman_examples(st, formats),
+        "composition": overview.plot_composition(datasets, st, formats),
+    }
+    if make_interactive:
+        fig = overview.composition_interactive(datasets)
+        written["composition"].append(interactive.write(fig, out_dir / "interactive", "composition", include_plotlyjs))
+    return written
+
+
+def _draw_pool_figures(
+    scores,
+    out_dir: Path,
+    *,
+    variant: str,
+    focus_top_k: int | None,
+    highlight: tuple[str, ...] | None,
+    formats: tuple[str, ...],
+    make_interactive: bool,
+    include_plotlyjs: str | bool,
+    datasets,
+) -> dict[str, list[Path]]:
+    """Every figure that depends on the scores (*scores* of one pool), plus the gallery page, under *out_dir*."""
     strict = bool(highlight)
+    if len(split_references(scores["all"].leaderboard)[0]) <= SMALL_POOL:
+        focus_top_k = None
     if strict:
         wanted = {m.upper() for m in highlight}
         focus = {g: {m for m in s.leaderboard.index if m.upper() in wanted} for g, s in scores.items()}
@@ -168,22 +258,10 @@ def generate_from_results(
     everyone = focus if strict else {g: set(s.leaderboard.index) for g, s in scores.items()}
     written: dict[str, list[Path]] = {}
 
-    lb_dir = out_dir / "leaderboards"
-    written["leaderboards"] = write_leaderboards(all_scores, lb_dir)
-    for pool, pool_scores in pools.items():
-        if pool != "both":
-            written["leaderboards"] += write_leaderboards(pool_scores, lb_dir, prefix=f"{pool}_")
-
     static.apply_style()
     st = out_dir / "static"
-    datasets = None
-    if target_list is not None:
-        datasets = overview.dataset_overview(scores["all"].results["dataset"].unique(), target_list)
-        datasets.to_csv(lb_dir / "datasets.csv", index=False)
-        written["leaderboards"].append(lb_dir / "datasets.csv")
+    if datasets is not None:  # Figure 1 has the model progress over time next to the dataset scatter
         written["overview"] = overview.plot_overview(datasets, scores["all"], st, formats)
-        written["raman_examples"] = overview.plot_raman_examples(st, formats)
-        written["composition"] = overview.plot_composition(datasets, st, formats)
     written["elo_ranking"] = static.plot_elo_ranking(scores, everyone, st, formats)
     for metric, stem in (
         ("improvability", "improvability_vs_time"),
@@ -252,13 +330,10 @@ def generate_from_results(
             figs["critical_difference"] = interactive.critical_difference(cds, scores)
         if datasets is not None:
             figs["overview"] = overview.overview_interactive(datasets, scores["all"])
-            figs["composition"] = overview.composition_interactive(datasets)
         for stem, fig in figs.items():
             written.setdefault(stem, []).append(interactive.write(fig, it, stem, include_plotlyjs))
 
-    index = _write_index(out_dir, scores, variant, captions)
-    written["index"] = [index]
-    logger.info("Wrote %d file(s) under %s", sum(len(v) for v in written.values()), out_dir)
+    written["index"] = [_write_index(out_dir, scores, variant, captions)]
     return written
 
 

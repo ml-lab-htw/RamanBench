@@ -12,6 +12,20 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/plot_results.py --pools` (default: all three) and `generate_all(figure_pools=...)` draw the figures once per pool: the models pool
+  in the output folder as before, the systems pool in `systems/` and models and systems together in `both/`, each scored on its own
+  (`static/`, `interactive/` and `index.html` in each). The datasets figures (examples, composition) are drawn once. A pool with at most
+  12 ranked models (the systems pool) colours every model instead of the top two per category. `generate_from_results` keeps drawing the
+  models pool only unless `figure_pools` says otherwise. The leaderboard Space shows the set that matches its Models / Systems / Both
+  selector.
+
+### Changed
+
+- `pipeline.generate_from_results` is split into `_draw_dataset_figures` and `_draw_pool_figures` (one pool's figures and gallery page), so a
+  pool is one call; the returned dict has keys `systems/<figure>` and `both/<figure>` outside the models pool.
+
 ## [1.8.0] — 2026-12-19
 
 ### Added
