@@ -12,6 +12,8 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-19
+
 ### Added
 
 - **Hyperbox** (`HYPERBOX`, PyPI `hyperbox-gbdt==0.1.0`, MIT; github.com/wakamex/hyperbox, autogluon/tabarena#795) as a model: Rust
@@ -60,6 +62,13 @@ The full rules are in [RELEASING.md](RELEASING.md).
   Results already cached with another value are not refit (the cache key does not encode it).
 - The hosted-API models no longer have "(API)" in their display name (Chakra-Tab, TabPFN v3.5 Thinking, TabPFN v4); the ‡ mark after the name says it. The default thinking effort (high) has no suffix either: "TabPFN v3.5 Thinking" and "TabPFN v3.5 Thinking max".
 - `TABPFN-V3.5-THINKING-MAX` is out of the leaderboard scope: only the default effort (high) of the thinking system is listed. The system and its results stay.
+- The bundled v1 reference (`data/precomputed/v1/`) is rebuilt from the full sweep: 92 models (was 72) on 135 tasks, adding Causilo 1.5 and
+  1.5 (Light), EpICL, EXAONE Tabular 1.5, FlexTab, FTFM, GRANDE, Hyperbox, InPriora, LATTICE and LATTICE-Tiny, LightGBM-Prep-FTE25, LightPFN-2, LimiX-2M,
+  LimiX-2-1016, TabPack, TabPFN v3.5 Thinking, TabPFN v4 and v4 Thinking, and TabSil 1.5. Models with unfinished or failed folds
+  (FlexTab 342 of 405 folds, GRANDE 376, EpICL 342 since it is regression only, FTFM 60 since it is classification only, EXAONE Tabular 1.5 402: the three `bacteria_identification` folds failed in both attempts) keep
+  the folds they have; the missing ones are documented failures, not imputed.
+- **TabAbax** was rerun after a fix of the run setup (the `context_subsample` option was missing from the installed package); its 405 folds replace
+  the earlier ones in the leaderboard and the reference.
 
 ## [1.7.0] — 2026-12-05
 

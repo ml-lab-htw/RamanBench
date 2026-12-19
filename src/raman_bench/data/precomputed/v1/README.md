@@ -6,7 +6,7 @@ the leaderboard without rerunning it (`raman_bench.compare`).
 
 | File | Contents |
 |---|---|
-| `reference_results.parquet` | One row per (task, fold, model): 72 models (incl. the `DUMMY` baseline and two AutoGluon reference systems) x 135 tasks x 3 folds, 26,496 rows |
+| `reference_results.parquet` | One row per (task, fold, model): 92 models (incl. the `DUMMY` baseline and two AutoGluon reference systems) x 135 tasks x 3 folds, 34,078 rows (37,260 if every model had finished every fold) |
 | `protocol.json` | Folds, bagging, time budget, row caps, the task list and each model's enabled preprocessing |
 
 ## `reference_results.parquet`
