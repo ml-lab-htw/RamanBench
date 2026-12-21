@@ -107,6 +107,11 @@ models = [
     "causilo>=1.5.0",
     # TabSil 1.5: the weights are read from the Hugging Face Hub at a fixed commit (models/custom/tabsil15).
     "tabsil>=0.2.2",
+    # TabPOINT (github.com/rgklab/tabpoint; installed from the repository, not on PyPI): the weights are read from the
+    # Hugging Face Hub at a fixed commit (models/custom/tabpoint), or from a local folder named by TABPOINT_CHECKPOINT.
+    # Non-commercial: the package is under the PolyForm Noncommercial License 1.0.0, the pretrained weights under CC BY-NC 4.0.
+    # The `fast` extra installs FlashAttention-4 (`flash-attn-4`, a pre-release), which the wrapper requires on a GPU.
+    "tabpoint[fast]>=0.1.0",
     # EpICL (regression only): the weights are read from the Hugging Face Hub at a fixed commit (models/custom/epicl).
     "epicl>=0.1.0",
     # Hyperbox: Rust GBDT auto-ensemble (models/custom/hyperbox). CPU only; the wheel needs numpy>=1.24.

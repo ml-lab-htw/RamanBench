@@ -14,6 +14,17 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- **TabPOINT** (`TABPOINT`, package `tabpoint`, UofT RGK Lab; non-commercial: PolyForm Noncommercial 1.0.0 code, CC BY-NC 4.0 weights) as a model: one pretrained network for classification and regression,
+  trained only on synthetic tables, run with its fixed prediction protocol (8 views, 4 on a training table of at least 4M
+  cells; no tuning) through the protocol's bagging, with no per-model row cap. Thirteen datasets whose fit takes more than
+  150 s on an H100 have a time-limit override (`model_time_limit_overrides` in `configs/v1/scope_default.json`: 7,200 s on
+  six, 3,600 s on seven). A spectrum table wider than 500 columns with fewer than 50 training rows
+  is read in 8 random 500-column subsets (`column_subsets_below_rows=50`, a fixed rule triggered by the table's shape). The
+  weights are read from the Hugging Face Hub at a fixed commit (the gated repository `kingofabs/tabpoint`); `TABPOINT_CHECKPOINT`
+  names a local folder in their place. The wrapper requires FlashAttention-4 on a GPU (`flash-attn-4`, a pre-release that
+  the `fast` extra of `tabpoint` installs): a fit without it stops with an error that names the fix, and
+  `TABPOINT_ALLOW_PLAIN_ATTENTION=1` runs on PyTorch's own attention kernel. The fit times behind the limits were measured
+  without FlashAttention-4, so the limits also hold on that slower path. `tabpoint[fast]` is added to the `models` extra.
 - `scripts/plot_results.py --pools` (default: all three) and `generate_all(figure_pools=...)` draw the figures once per pool: the models pool
   in the output folder as before, the systems pool in `systems/` and models and systems together in `both/`, each scored on its own
   (`static/`, `interactive/` and `index.html` in each). The datasets figures (examples, composition) are drawn once. A pool with at most
