@@ -12,6 +12,8 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-23
+
 ### Added
 
 - **TabPOINT** (`TABPOINT`, package `tabpoint`, UofT RGK Lab; non-commercial: PolyForm Noncommercial 1.0.0 code, CC BY-NC 4.0 weights) as a model: one pretrained network for classification and regression,
@@ -24,7 +26,7 @@ The full rules are in [RELEASING.md](RELEASING.md).
   names a local folder in their place. The wrapper requires FlashAttention-4 on a GPU (`flash-attn-4`, a pre-release that
   the `fast` extra of `tabpoint` installs): a fit without it stops with an error that names the fix, and
   `TABPOINT_ALLOW_PLAIN_ATTENTION=1` runs on PyTorch's own attention kernel. The fit times behind the limits were measured
-  without FlashAttention-4, so the limits also hold on that slower path. `tabpoint[fast]` is added to the `models` extra.
+  without FlashAttention-4, so the limits also hold on that slower path. `tabpoint[fast]` is added to the `models` extra. All 405 folds ran; on the 135 tasks it is first overall (Elo 1540, inside the interval of the next three models), first on classification and fifth on regression. Its results are added to the bundled v1 reference (93 models); the published rows are unchanged.
 - `scripts/plot_results.py --pools` (default: all three) and `generate_all(figure_pools=...)` draw the figures once per pool: the models pool
   in the output folder as before, the systems pool in `systems/` and models and systems together in `both/`, each scored on its own
   (`static/`, `interactive/` and `index.html` in each). The datasets figures (examples, composition) are drawn once. A pool with at most
