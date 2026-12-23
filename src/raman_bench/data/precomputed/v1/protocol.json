@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "created": "2026-12-19",
+ "created": "2026-12-23",
  "n_splits": 3,
  "num_bag_folds": 3,
  "time_limit": 600,
@@ -129,6 +129,7 @@
   "TABPFN-V4",
   "TABPFN-V4-THINKING",
   "TABPFN-WIDE",
+  "TABPOINT",
   "TABSIL-V1.5",
   "TABSTAR_V1P1",
   "TABSWIFT",
@@ -223,6 +224,7 @@
   "TABPFN-V4": "none",
   "TABPFN-V4-THINKING": "none",
   "TABPFN-WIDE": "none",
+  "TABPOINT": "none",
   "TABSIL-V1.5": "none",
   "TABSTAR_V1P1": "none",
   "TABSWIFT": "none",
