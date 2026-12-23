@@ -36,7 +36,7 @@ Quick Start
 
 import importlib
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
 __author__ = "Mario Koddenbrock (HTW Berlin), Christoph Lange (TU Berlin)"
 
 _public_map = {

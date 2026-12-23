@@ -144,6 +144,7 @@ _MODELS: dict[str, tuple[str, str, float | None]] = {
     "HYPERBOX": ("Hyperbox", "Gradient Boosting", 2026 + 11 / 12),  # 2026-12 (PyPI hyperbox-gbdt 0.1.0), wakamex; Rust GBDT auto-ensemble
     "EPICL": ("EpICL", "Tabular Foundation", 2026 + 11 / 12),  # arXiv 2612.04473, 2026-12 (PyPI 0.1.0, Hub tag v1.0.0); regression only
     "TABSIL-V1.5": ("TabSil 1.5", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12-04 (PyPI 0.2.2, Hub tag v1.5)
+    "TABPOINT": ("TabPOINT", "Tabular Foundation", 2026 + 11 / 12),  # 2026-12 (first public release)
     "TABDPT-V1.3": ("TabDPT-1.3", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-08
     "LIMIX2": ("LimiX-2", "Tabular Foundation", 2026 + 8 / 12),  # 2026-09-15
     "LIMIX2-1016": ("LimiX-2-1016", "Tabular Foundation", 2026 + 10 / 12),  # 2026-11-10
@@ -231,7 +232,7 @@ def _marks(model: str) -> list[tuple[str, str]]:
 NEW_MODELS = frozenset({
     "TABDPT-V1.3", "LIGHTPFN", "PRISMBOOST", "TABFM-PLUS", "CHAKRA-TAB", "CHAKRA-TAB-FULL", "HIVECOTEV2",
     "TABPFN-V3.5-THINKING", "TABPFN-V3.5-THINKING-MAX", "TABPFN-V4", "TABPFN-V4-THINKING", "CAUSILO-1.5", "CAUSILO-1.5-LIGHT", "LGBM-PREP-FTE25",
-    "TABSIL-V1.5", "LIGHTPFN2", "EPICL", "FLEXTAB", "HYPERBOX", "TA-EXAONE-TABULAR-1.5",
+    "TABSIL-V1.5", "LIGHTPFN2", "EPICL", "FLEXTAB", "HYPERBOX", "TA-EXAONE-TABULAR-1.5", "TABPOINT",
 })
 
 
