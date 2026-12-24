@@ -79,6 +79,7 @@
         "GRANDE",
         "TABSIL-V1.5",
         "TABPOINT",
+        "THINKCAT-SMALL",
         "EPICL",
         "FLEXTAB",
         "HYPERBOX",
@@ -180,6 +181,9 @@
             "sugar_mixtures_high_snr": 3600,
             "locust_phase_hemolymph": 3600,
             "bioprocess_substrates": 3600
+        },
+        "THINKCAT-SMALL": {
+            "bacteria_identification": 3600
         },
         "MITRA": {
             "bacteria_identification": 10800,
