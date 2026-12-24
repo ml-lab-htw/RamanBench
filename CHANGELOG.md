@@ -36,6 +36,9 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- The interactive figures can be driven by a page that embeds them: `window.rbInit` sets the state they start in and a `rbState` message
+  (`{view, mode, colour, off}`) changes it, so one control bar of the page can replace the filter bar of every figure (the leaderboard Space does
+  this). The bar inside a figure works as before when the page is opened on its own.
 - `pipeline.generate_from_results` is split into `_draw_dataset_figures` and `_draw_pool_figures` (one pool's figures and gallery page), so a
   pool is one call; the returned dict has keys `systems/<figure>` and `both/<figure>` outside the models pool.
 
