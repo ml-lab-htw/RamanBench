@@ -287,6 +287,11 @@ def mobile_spec(fig, panel_px: int = 400, legend_px: int = 190) -> dict:
 #: Wires the filter bar (see :func:`_filter_bar`) to a figure: category chips, "best per provider / category",
 #: and the colour mode. Every filter change redraws each trace from its original data and recomputes the
 #: staircase lines (Pareto front, state of the art) from the points that are left.
+#:
+#: A page that embeds the figure can drive it instead of the bar (and hide the bar): the state it starts in is
+#: ``window.rbInit``, and a later change is ``frame.contentWindow.postMessage({rbState: {...}}, "*")``. Both take the same
+#: object: ``view`` (task group), ``mode`` (``all`` / ``provider`` / ``cat``), ``colour`` and ``off`` (the categories to hide);
+#: a key that is missing keeps its value (``off`` is replaced as a whole).
 _FILTER_JS = """<script>
 (function () {
   var C = __CFG__, MUTED = "#C8C8C8", state = {mode: "all", colour: C.topk ? "topk" : "all", off: {}, view: C.views ? Object.keys(C.views)[0] : null};
@@ -304,6 +309,16 @@ _FILTER_JS = """<script>
     return Array.from(a);
   }
   function axisKey(letter, ref) { return letter + "axis" + ((ref || letter).slice(1) || ""); }
+  // The state a host page asks for, see above. The chips of the bar follow it.
+  function setState(m) {
+    if (m.view && (!C.views || C.views[m.view])) { state.view = m.view; }
+    if (m.mode) { state.mode = m.mode; }
+    if (m.colour) { state.colour = m.colour; }
+    if (m.off) { state.off = {}; m.off.forEach(function (c) { state.off[c] = true; }); }
+    document.querySelectorAll("#rb-bar [data-cat]").forEach(function (b) {
+      b.classList.toggle("off", !!state.off[b.getAttribute("data-cat")]);
+    });
+  }
   function init(gd) {
     orig = gd.data.map(function (t) {
       var m = t.marker || {};
@@ -339,6 +354,12 @@ _FILTER_JS = """<script>
     });
     document.querySelectorAll("#rb-bar [data-view]").forEach(function (b) {
       b.addEventListener("click", function () { state.view = b.getAttribute("data-view"); select("view"); redraw(gd); });
+    });
+    setState(window.rbInit || {});
+    window.addEventListener("message", function (e) {
+      if (e.data && e.data.rbState) {
+        setState(e.data.rbState); select("view"); select("mode"); select("colour"); redraw(gd);
+      }
     });
     select("view"); select("mode"); select("colour"); redraw(gd);
   }
