@@ -112,6 +112,8 @@ models = [
     # Non-commercial: the package is under the PolyForm Noncommercial License 1.0.0, the pretrained weights under CC BY-NC 4.0.
     # The `fast` extra installs FlashAttention-4 (`flash-attn-4`, a pre-release), which the wrapper requires on a GPU.
     "tabpoint[fast]>=0.1.0",
+    # Thinkcat-Small: code Apache-2.0, weights Thinkcat Non-Commercial v1.0 at a fixed Hub commit (models/custom/thinkcat).
+    "thinkcat==1.0.2",
     # EpICL (regression only): the weights are read from the Hugging Face Hub at a fixed commit (models/custom/epicl).
     "epicl>=0.1.0",
     # Hyperbox: Rust GBDT auto-ensemble (models/custom/hyperbox). CPU only; the wheel needs numpy>=1.24.

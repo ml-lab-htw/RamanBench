@@ -12,6 +12,10 @@ The full rules are in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- **Thinkcat-Small** (`THINKCAT-SMALL`, PyPI `thinkcat==1.0.2`, Thinkcat Labs; code Apache-2.0, weights under the Thinkcat Non-Commercial Model License v1.0; autogluon/tabarena#845) as a model: a pretrained in-context tabular foundation model for classification and regression, trained on synthetic tables, run with its default configuration (16 ensemble members, no tuning) through the protocol's bagging. As for the TabArena foundation-model wrappers, the 3 bag folds give the out-of-fold scores and the test predictions come from one refit on all training rows (`refit_folds`). The weights are read from the Hugging Face Hub at a fixed commit. `bacteria_identification` has a 3,600 s time-limit override. `thinkcat==1.0.2` is added to the `models` extra.
+
 ## [1.9.0] — 2026-12-23
 
 ### Added
